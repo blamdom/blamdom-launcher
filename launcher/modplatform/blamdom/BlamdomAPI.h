@@ -227,8 +227,9 @@ class BlamdomAPI final {
         QString t = text;
         static const QRegularExpression s_bold(QStringLiteral("\\*\\*([^*]+)\\*\\*"));
         static const QRegularExpression s_code(QStringLiteral("`([^`]+)`"));
-        t.replace(s_bold, QStringLiteral("$1"));
-        t.replace(s_code, QStringLiteral("$1"));
+        // QRegularExpression replacement syntax is \1 (NOT $1 — that would insert a literal "$1")
+        t.replace(s_bold, QStringLiteral("\\1"));
+        t.replace(s_code, QStringLiteral("\\1"));
         t = t.simplified();
         if (t.length() > maxLen) {
             t = t.left(maxLen).trimmed() + QStringLiteral("…");

@@ -321,6 +321,8 @@ version = "1.1.0"
             CHECK(since9.first().contains("crash"));
             CHECK(!since9.first().contains("**"));       // bold markers stripped
             CHECK(!since9.first().contains("`"));        // inline code markers stripped
+            CHECK(!since9.first().contains("$1"));       // QRegularExpression \\1, not $1 (guard)
+            CHECK(since9.first().contains("quest book"));// inline-code content survives unwrapped
 
             CHECK(BlamdomAPI::changesSince(hist, "0.3.1-beta.10").isEmpty());  // current install -> nothing
             CHECK(BlamdomAPI::changesSince(hist, "0.3.1-beta.7").size() == 2); // older install -> both newer entries
