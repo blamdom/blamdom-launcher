@@ -6,6 +6,28 @@ All user-facing changes to the Blamdom Launcher.
 CI copies the matching `## <version>` section into the GitHub release notes,
 so a release without real notes means an entry was skipped.
 
+## 0.1.14 — 2026-11-30
+
+### Added
+
+- **Updates now tell you what you're getting.** Every
+  pack update — from the Blamdom section or the instance right-click menu —
+  lists what's new in the versions you're about to download, straight from
+  our manifest's changelog: only the releases newer than the version you
+  have installed, newest first. After the update finishes, the "Pack
+  updated" box shows the same notes under "What shipped", so you can read
+  them without opening a browser.
+- **Mod updates carry release notes.** The "Update … mods" confirmation now
+  includes the newest release note for each mod being updated (again
+  filtered to what's actually newer than your installed jar, per the
+  catalog on mine.blamdom.dev).
+
+### Changed
+
+- Changelog entries the site marks `experimental`, and legacy "no changelog
+  recorded" placeholders, are never shown in update dialogs — you only see
+  notes for releases you're actually moving to.
+
 ## 0.1.13 — 2026-11-22
 
 ### Added

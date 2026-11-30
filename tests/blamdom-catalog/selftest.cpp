@@ -296,6 +296,54 @@ version = "1.1.0"
         CHECK(mrBack.modId().toString() == "mrSlug");
     }
 
+    // ---- release history: parseReleases + changesSince (what the update dialogs show)
+    {
+        auto doc = Json::requireDocument(QByteArray(R"json({
+          "packs":[{"name":"Our Cozy Pack","download":"https://mine.blamdom.dev/x.mrpack","version":"0.3.1-beta.10",
+            "history":[
+              {"version":"0.3.1-beta.10","released":"2026-11-23","changelog":"Cozy Quests 0.2.1: fixes the **crash** when clicking `quest book`."},
+              {"version":"0.3.1-beta.9","released":"2026-11-23","changelog":"Adds four festive mods."},
+              {"version":"0.3.1-beta.8","released":"2026-11-22","changelog":"No changelog was recorded for this release."},
+              {"version":"0.3.2-exp.1","released":"2026-11-24","changelog":"secret build","channel":"experimental"},
+              {"version":"0.3.1-beta.7","released":"2026-11-21"}
+            ]}]})json"));
+        if (!doc) {
+            CHECK(false);  // fixture must parse
+        } else {
+            const auto hist = BlamdomAPI::parseReleases(doc->object()["packs"].toArray()[0].toObject()["history"].toArray());
+            CHECK(hist.size() == 2);  // placeholder notes, experimental channel, and the changelog-less entry are dropped
+            CHECK(hist[0].version == "0.3.1-beta.10");
+            CHECK(hist[1].version == "0.3.1-beta.9");
+
+            const auto since9 = BlamdomAPI::changesSince(hist, "0.3.1-beta.9");
+            CHECK(since9.size() == 1);  // only beta.10 is newer than beta.9 (numeric beta.10 > beta.9)
+            CHECK(since9.first().startsWith("v0.3.1-beta.10 —"));
+            CHECK(since9.first().contains("crash"));
+            CHECK(!since9.first().contains("**"));       // bold markers stripped
+            CHECK(!since9.first().contains("`"));        // inline code markers stripped
+
+            CHECK(BlamdomAPI::changesSince(hist, "0.3.1-beta.10").isEmpty());  // current install -> nothing
+            CHECK(BlamdomAPI::changesSince(hist, "0.3.1-beta.7").size() == 2); // older install -> both newer entries
+            CHECK(BlamdomAPI::changesSince(hist, "").size() == 2);             // unknown version -> newest entries
+
+            // overflow: six real releases shown with a cap of 4 -> four lines + one overflow line
+            QList<Release> many;
+            for (int i = 0; i < 6; ++i) {
+                many.append({ QStringLiteral("1.0.%1").arg(5 - i), QStringLiteral("2026-11-0%1").arg(9 - i), QStringLiteral("notes %1").arg(5 - i) });
+            }
+            const auto capped = BlamdomAPI::changesSince(many, QString(), 4);
+            CHECK(capped.size() == 5);
+            CHECK(capped.last().contains("+2 earlier releases"));
+
+            // long notes collapse to one line and truncate with an ellipsis
+            const QString longNotes = QStringLiteral("line one\nline two ") + QString(2000, QChar('x'));
+            const QString collapsed = BlamdomAPI::collapseNotes(longNotes);
+            CHECK(!collapsed.contains('\n'));
+            CHECK(collapsed.length() <= 281);
+            CHECK(collapsed.endsWith(QStringLiteral("…")));
+        }
+    }
+
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

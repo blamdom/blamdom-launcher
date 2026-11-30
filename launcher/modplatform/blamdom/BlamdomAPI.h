@@ -19,10 +19,12 @@
 #pragma once
 
 #include <QByteArray>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
 #include <QRegularExpression>
 #include <QString>
+#include <QStringList>
 #include <QUrl>
 
 #include <algorithm>
@@ -37,6 +39,16 @@ class QWidget;
 
 namespace Blamdom {
 
+//! One published release record: an entry of a pack's `history` array
+//! (modpacks.json) or a mod's `versions` array (mods.json), newest first,
+//! exactly as the manifest publishes it. Only *stable* entries with real
+//! changelog notes are ever parsed (see parseReleases).
+struct Release {
+    QString version;
+    QString date;       //!< `released` — may be a full ISO timestamp or date-only
+    QString changelog;  //!< the actual notes for that release
+};
+
 //! One entry from /modpacks.json
 struct Pack {
     QString name;
@@ -49,6 +61,7 @@ struct Pack {
     QString sha256;
     qint64 sizeBytes = 0;
     QString released;
+    QList<Release> history;  //!< newest first; empty for packs without recorded history
 };
 
 //! A pack of ours installed locally.
@@ -79,6 +92,7 @@ struct Mod {
     QString sha256;
     qint64 sizeBytes = 0;
     QString released;
+    QList<Release> releases;  //!< per-version history from `versions[]`, newest first
 };
 
 /**
@@ -129,6 +143,7 @@ class BlamdomAPI final {
             m.sha256 = o["sha256"].toString();
             m.sizeBytes = o["size_bytes"].toVariant().toLongLong();
             m.released = o["released"].toString();
+            m.releases = parseReleases(o["versions"].toArray());
             if (!m.name.isEmpty() && m.download.startsWith(QStringLiteral("https://"))) {
                 mods.append(m);
             }
@@ -165,6 +180,85 @@ class BlamdomAPI final {
         name = n;
         versionId = o.value("versionId").toString().trimmed();
         return true;
+    }
+
+    // ------------------------------------------------------------------
+    // Release history / changelog display — pure logic, no I/O, unit-tested
+    // in tests/blamdom-catalog. This is what lets an update dialog say what
+    // the user is actually getting, straight from our own manifest.
+    // ------------------------------------------------------------------
+
+    //! Parse a pack `history` array or a mod `versions` array into displayable
+    //! releases (order preserved — the manifest publishes newest first). Entries
+    //! are skipped when they carry no version or no real notes, when they are on
+    //! the `experimental` channel (never advertised as part of an update), or
+    //! when the changelog is only the legacy "no changelog recorded" placeholder.
+    //! Inline so the catalog selftest can exercise it without linking the .cpp.
+    static QList<Release> parseReleases(const QJsonArray& arr)
+    {
+        static const QRegularExpression s_placeholder(QStringLiteral("^no changelog (was )?recorded"),
+                                                      QRegularExpression::CaseInsensitiveOption);
+        QList<Release> out;
+        for (const auto& v : arr) {
+            const auto o = v.toObject();
+            Release r;
+            r.version = o[QStringLiteral("version")].toString().trimmed();
+            r.date = o[QStringLiteral("released")].toString().trimmed();
+            r.changelog = o[QStringLiteral("changelog")].toString().trimmed();
+            if (r.version.isEmpty() || r.changelog.isEmpty()) {
+                continue;
+            }
+            if (o[QStringLiteral("channel")].toString().compare(QStringLiteral("experimental"), Qt::CaseInsensitive) == 0) {
+                continue;
+            }
+            if (s_placeholder.match(r.changelog).hasMatch()) {
+                continue;
+            }
+            out.append(r);
+        }
+        return out;
+    }
+
+    //! Changelog notes flattened to a single display line: light markdown
+    //! (bold, inline code) removed, all whitespace collapsed, truncated to
+    //! `maxLen` characters with an ellipsis.
+    static QString collapseNotes(const QString& text, int maxLen = 280)
+    {
+        QString t = text;
+        static const QRegularExpression s_bold(QStringLiteral("\\*\\*([^*]+)\\*\\*"));
+        static const QRegularExpression s_code(QStringLiteral("`([^`]+)`"));
+        t.replace(s_bold, QStringLiteral("$1"));
+        t.replace(s_code, QStringLiteral("$1"));
+        t = t.simplified();
+        if (t.length() > maxLen) {
+            t = t.left(maxLen).trimmed() + QStringLiteral("…");
+        }
+        return t;
+    }
+
+    //! Human-readable lines for every release strictly newer than `installed`
+    //! (newest first, at most `maxEntries`; the older overflow collapses into a
+    //! trailing "+N earlier releases" line). An empty `installed` — the version
+    //! the launcher lost track of — shows the newest entries. A current install
+    //! gets nothing. Plain text: callers must HTML-escape before display.
+    static QStringList changesSince(const QList<Release>& history, const QString& installed, int maxEntries = 4)
+    {
+        QStringList out;
+        int overflow = 0;
+        for (const auto& r : history) {
+            if (!installed.isEmpty() && !isNewerVersion(r.version, installed)) {
+                continue;
+            }
+            if (out.size() >= maxEntries) {
+                ++overflow;
+                continue;
+            }
+            out.append(QStringLiteral("v%1 — %2").arg(r.version, collapseNotes(r.changelog)));
+        }
+        if (overflow > 0) {
+            out.append(QStringLiteral("+%1 earlier releases").arg(overflow));
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------

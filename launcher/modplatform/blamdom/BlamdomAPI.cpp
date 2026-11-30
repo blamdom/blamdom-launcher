@@ -85,6 +85,7 @@ QList<Blamdom::Pack> BlamdomAPI::parsePacks(const QByteArray& json)
         p.sha256 = o["sha256"].toString();
         p.sizeBytes = o["size_bytes"].toVariant().toLongLong();
         p.released = o["released"].toString();
+        p.history = parseReleases(o["history"].toArray());
         if (!p.name.isEmpty() && p.download.startsWith(QStringLiteral("https://"))) {
             packs.append(p);
         }

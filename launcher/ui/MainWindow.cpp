@@ -696,16 +696,22 @@ void MainWindow::checkAndUpdateBlamdomPack(BaseInstance* inst)
     }
 
     const QString oldVer = installed.installedVersion.isEmpty() ? tr("unknown") : installed.installedVersion;
-    auto response =
-        CustomMessageBox::selectable(this, tr("Update %1?").arg(installed.packName),
-                                     tr("This updates “%1” to <b>v%2</b> in place.<br>"
-                                        "Current: %3 · New: v%4<br>"
-                                        "Your saves and settings are kept; pack files are updated and old "
-                                        "versions of pack files are removed.")
-                                         .arg(installed.instanceName.toHtmlEscaped(), live->version.toHtmlEscaped(),
-                                              oldVer.toHtmlEscaped(), live->version.toHtmlEscaped()),
-                                     QMessageBox::Question, QMessageBox::Yes | QMessageBox::No)
-            ->exec();
+    QString text = tr("This updates “%1” to <b>v%2</b> in place.<br>"
+                      "Current: %3 · New: v%4<br>"
+                      "Your saves and settings are kept; pack files are updated and old "
+                      "versions of pack files are removed.")
+                       .arg(installed.instanceName.toHtmlEscaped(), live->version.toHtmlEscaped(), oldVer.toHtmlEscaped(),
+                            live->version.toHtmlEscaped());
+    if (const auto news = Blamdom::BlamdomAPI::changesSince(live->history, installed.installedVersion); !news.isEmpty()) {
+        QStringList escaped;
+        for (const auto& line : news) {
+            escaped << line.toHtmlEscaped();
+        }
+        text += tr("<br><br><b>What's new:</b><br>• %1").arg(escaped.join(QStringLiteral("<br>• ")));
+    }
+    auto response = CustomMessageBox::selectable(this, tr("Update %1?").arg(installed.packName), text, QMessageBox::Question,
+                                                 QMessageBox::Yes | QMessageBox::No)
+                        ->exec();
     if (response != QMessageBox::Yes) {
         return;
     }

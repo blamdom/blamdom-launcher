@@ -380,12 +380,20 @@ void BlamdomPage::onUpdateButton_clicked()
         return;
     }
 
-    auto response = CustomMessageBox::selectable(this, tr("Update %1?").arg(m_selected.name),
-                                                 tr("This updates the installed pack to <b>v%1</b> in place.<br>"
-                                                    "Your saves and settings are kept; pack files are updated and "
-                                                    "old versions of pack files are removed.")
-                                                     .arg(m_selected.version.toHtmlEscaped()),
-                                                 QMessageBox::Question, QMessageBox::Yes | QMessageBox::No)
+    QString text = tr("This updates the installed pack to <b>v%1</b> in place.<br>"
+                      "Your saves and settings are kept; pack files are updated and "
+                      "old versions of pack files are removed.")
+                       .arg(m_selected.version.toHtmlEscaped());
+    if (const auto news = Blamdom::BlamdomAPI::changesSince(m_selected.history, installed.installedVersion); !news.isEmpty()) {
+        QStringList escaped;
+        for (const auto& line : news) {
+            escaped << line.toHtmlEscaped();
+        }
+        text += tr("<br><br><b>What you'll get:</b><br>• %1").arg(escaped.join(QStringLiteral("<br>• ")));
+    }
+
+    auto response = CustomMessageBox::selectable(this, tr("Update %1?").arg(m_selected.name), text, QMessageBox::Question,
+                                                 QMessageBox::Yes | QMessageBox::No)
                         ->exec();
     if (response != QMessageBox::Yes) {
         return;
@@ -422,14 +430,20 @@ void BlamdomPage::runUpdate(const Blamdom::InstalledPack& installed)
         m_ui->packStatusLabel->setText(tr("Update failed: %1").arg(reason.toHtmlEscaped()));
         CustomMessageBox::selectable(this, tr("Update failed"), reason, QMessageBox::Critical)->show();
     });
-    QObject::connect(m_updateJob.get(), &Task::succeeded, this, [this] {
+    QObject::connect(m_updateJob.get(), &Task::succeeded, this, [this, installed] {
         m_installed = Blamdom::BlamdomAPI::findInstalled(m_packs);
         updatePackStatus();
-        CustomMessageBox::selectable(
-            this, tr("Pack updated"),
-            tr("%1 is now on <b>v%2</b>.").arg(m_selected.name.toHtmlEscaped(), m_selected.version.toHtmlEscaped()),
-            QMessageBox::Information)
-            ->show();
+        QString text = tr("%1 is now on <b>v%2</b>.").arg(m_selected.name.toHtmlEscaped(), m_selected.version.toHtmlEscaped());
+        // What the update actually shipped — from the manifest's own history, so
+        // the user can read the notes after the fact without opening a browser.
+        if (const auto news = Blamdom::BlamdomAPI::changesSince(m_selected.history, installed.installedVersion); !news.isEmpty()) {
+            QStringList escaped;
+            for (const auto& line : news) {
+                escaped << line.toHtmlEscaped();
+            }
+            text += tr("<br><br><b>What shipped:</b><br>• %1").arg(escaped.join(QStringLiteral("<br>• ")));
+        }
+        CustomMessageBox::selectable(this, tr("Pack updated"), text, QMessageBox::Information)->show();
     });
 
     m_ui->updateButton->setEnabled(false);
@@ -537,10 +551,18 @@ void BlamdomPage::onModsUpdateButton_clicked()
     if (m_modUpdates.size() == 1) {
         what = tr("This updates <b>%1</b> to <b>v%2</b> in place.<br>Jar is verified against the sha256 in our catalog.")
                    .arg(m_modUpdates.first().mod.name.toHtmlEscaped(), m_modUpdates.first().mod.version.toHtmlEscaped());
+        if (const auto news = Blamdom::BlamdomAPI::changesSince(m_modUpdates.first().mod.releases, m_modUpdates.first().oldVersion, 1);
+            !news.isEmpty()) {
+            what += tr("<br><br><b>What's new:</b> %1").arg(news.first().toHtmlEscaped());
+        }
     } else {
         QStringList lines;
         for (const auto& up : m_modUpdates) {
-            lines << tr("%1 (v%2 → v%3)").arg(up.mod.name).arg(up.oldVersion).arg(up.mod.version);
+            QString line = tr("%1 (v%2 → v%3)").arg(up.mod.name).arg(up.oldVersion).arg(up.mod.version);
+            if (const auto news = Blamdom::BlamdomAPI::changesSince(up.mod.releases, up.oldVersion, 1); !news.isEmpty()) {
+                line += QStringLiteral(" — ") + news.first().toHtmlEscaped();
+            }
+            lines << line;
         }
         what = tr("This updates <b>%1</b> mods in place:<br>%2<br>Each jar is verified against the sha256 in our catalog.")
                    .arg(m_modUpdates.size())
