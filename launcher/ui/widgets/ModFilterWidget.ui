@@ -64,7 +64,7 @@
         <x>0</x>
         <y>-636</y>
         <width>294</width>
-        <height>1234</height>
+        <height>1299</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout">
@@ -207,17 +207,17 @@
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_3">
           <item>
-           <widget class="QCheckBox" name="showAllVersions">
-            <property name="text">
-             <string>Show all versions</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="CheckComboBox" name="versions"/>
           </item>
           <item>
            <widget class="QComboBox" name="version"/>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="showAllVersions">
+            <property name="text">
+             <string>Allow selecting non-release versions</string>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>
@@ -308,6 +308,22 @@
           <string>Advanced exclusions</string>
          </property>
          <layout class="QVBoxLayout" name="disclosureLayout">
+          <item>
+           <widget class="QLabel" name="label">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="text">
+             <string>These filters are saved globally</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
           <item>
            <widget class="QCheckBox" name="aiContent">
             <property name="text">
