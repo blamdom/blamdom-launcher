@@ -158,6 +158,32 @@ void LauncherPartLaunch::executeTask()
 #endif
 }
 
+namespace {
+// Blamdom fork: include the exit code in the game-crash failure message so known crash
+// signatures are recognizable at a glance — notably Windows NTSTATUS codes:
+// 0xC00000FD (stack overflow) is the Minecraft 26.3+ startup crash on NVIDIA setups
+// (upstream Prism Launcher issue #6073). The launcher now passes -XX:StackShadowPages=32
+// itself for those versions (see launcher/blamdom/NvidiaJvmFix.h), so the hint below
+// mainly fires when custom Java arguments disabled that fix.
+QString gameCrashReason(int exitCode)
+{
+    QString reason = QStringLiteral("Game crashed.");
+    if (exitCode == 0) {
+        return reason;
+    }
+    reason += QStringLiteral(" Exit code 0x%1 (%2).").arg(static_cast<uint>(exitCode), 8, 16, QChar('0')).arg(exitCode);
+#ifdef Q_OS_WIN
+    if (static_cast<uint>(exitCode) == 0xC00000FDu) {
+        reason += QStringLiteral("\n\nJava ran out of stack shadow — the known Minecraft 26.3+ startup crash on NVIDIA "
+                                 "setups (see github.com/PrismLauncher/PrismLauncher/issues/6073). The Blamdom launcher "
+                                 "passes -XX:StackShadowPages=32 by default for these versions; if custom Java arguments "
+                                 "removed that flag, restore it, or refresh the Minecraft component on the Version page.");
+    }
+#endif
+    return reason;
+}
+}  // namespace
+
 void LauncherPartLaunch::on_state(LoggedProcess::State state)
 {
     switch (state) {
@@ -172,7 +198,8 @@ void LauncherPartLaunch::on_state(LoggedProcess::State state)
         case LoggedProcess::Crashed: {
             m_parent->setPid(-1);
             m_parent->instance()->setMinecraftRunning(false);
-            emitFailed("Game crashed.");
+            // Blamdom fork: report the exit code — see gameCrashReason() above
+            emitFailed(gameCrashReason(m_process.exitCode()));
             return;
         }
         case LoggedProcess::Finished: {
@@ -186,7 +213,8 @@ void LauncherPartLaunch::on_state(LoggedProcess::State state)
             // if the exit code wasn't 0, report this as a crash
             auto exitCode = m_process.exitCode();
             if (exitCode != 0) {
-                emitFailed("Game crashed.");
+                // Blamdom fork: same exit-code-aware message as the Crashed branch
+                emitFailed(gameCrashReason(exitCode));
                 return;
             }
             // FIXME: make this work again

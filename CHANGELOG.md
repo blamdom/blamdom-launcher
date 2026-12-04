@@ -6,6 +6,39 @@ All user-facing changes to the Blamdom Launcher.
 CI copies the matching `## <version>` section into the GitHub release notes,
 so a release without real notes means an entry was skipped.
 
+## 0.1.15 — 2026-12-04
+
+### Fixed
+
+- **Game startup crash on NVIDIA machines (Minecraft 26.3+).** Since
+  26.3-snapshot-10, the game's startup resource reload overflows the JVM's
+  default stack shadow on Windows and dies before the window ever appears
+  (the crash log says *"Excessive GC time and more stack shadow pages
+  needed"*). This was upstream Prism Launcher bug #6073; upstream fixed it
+  in their version metadata, but that only reaches instances created after
+  the fix — installs whose cached metadata predates it still crashed. The
+  Blamdom launcher now passes `-XX:StackShadowPages=32` itself — the same
+  flag the official launcher always passes — whenever a 26.3-or-newer
+  instance launches without it. Nothing changes for 1.x instances, and a
+  value you (or the metadata) set yourself is never overridden.
+- **Crash messages now name the exit code.** "Game crashed" is joined by
+  the actual exit code, and the stack-overflow signature above gets a hint
+  pointing at the fix instead of a dead end.
+- Synced with upstream Prism Launcher (Dec 2026): launcher crash fixes
+  (custom message boxes, VisualVM attach), a rewritten resource-icon
+  pipeline replacing the cache behind random list-freeze crashes, pack
+  updates committing to the right directory, and console-window fixes.
+
+### Improved
+
+- **The Cozy Night interface feels alive.** Lists, trees and tables now
+  have proper hover states; selection fades back when a window loses focus
+  so you always know where your keyboard is; buttons show a focus ring;
+  spin-box arrows, headers, status-bar labels, toolbar separators, long
+  scrolling menus, checkable group boxes and the disabled state of the
+  amber Add-Instance pill all match the theme instead of leaking plain
+  Fusion chrome.
+
 ## 0.1.14 — 2026-11-30
 
 ### Added

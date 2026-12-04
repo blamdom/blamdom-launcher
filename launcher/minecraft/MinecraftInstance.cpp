@@ -45,6 +45,7 @@
 
 #include "FileSystem.h"
 #include "MMCTime.h"
+#include "blamdom/NvidiaJvmFix.h"
 #include "java/JavaVersion.h"
 
 #include "launch/LaunchTask.h"
@@ -616,6 +617,15 @@ QStringList MinecraftInstance::javaArguments()
     args << QString(
         "-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_"
         "minecraft.exe.heapdump");
+
+    // Blamdom fork: Minecraft 26.3+ overflows the default JVM stack shadow during the
+    // startup resource reload on Windows/NVIDIA (upstream Prism Launcher issue #6073).
+    // The official launcher always passes the flag below; upstream fixed it via version
+    // metadata, which stale instances never pick up — so we pass it ourselves when missing.
+    // See launcher/blamdom/NvidiaJvmFix.h (also covered by the catalog selftest).
+    if (Blamdom::NvidiaJvmFix::needsStackShadowPages(m_components->getComponentVersion("net.minecraft"), args)) {
+        args << QString::fromLatin1(Blamdom::NvidiaJvmFix::kStackShadowArg);
+    }
 #endif
 
     // LWJGL2 reads `LWJGL_DISABLE_XRANDR` to force disable xrandr usage and fall back to xf86videomode.

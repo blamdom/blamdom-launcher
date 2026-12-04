@@ -14,6 +14,7 @@
 #include <cstdio>
 
 #include "FileSystem.h"
+#include "blamdom/NvidiaJvmFix.h"
 #include "modplatform/blamdom/BlamdomAPI.h"
 #include "modplatform/packwiz/Packwiz.h"
 
@@ -344,6 +345,36 @@ version = "1.1.0"
             CHECK(collapsed.length() <= 281);
             CHECK(collapsed.endsWith(QStringLiteral("…")));
         }
+    }
+
+    // --- NvidiaJvmFix: Minecraft 26.3+ stack-shadow JVM argument (Prism #6073) ---
+    {
+        using Blamdom::NvidiaJvmFix::needsStackShadowPages;
+        const QStringList noArgs;
+
+        // old-style versions are never touched
+        CHECK(!needsStackShadowPages("1.20.1", noArgs));
+        CHECK(!needsStackShadowPages("1.21.5", noArgs));
+        CHECK(!needsStackShadowPages("b1.7.3", noArgs));
+        CHECK(!needsStackShadowPages("", noArgs));
+        CHECK(!needsStackShadowPages("latest", noArgs));
+
+        // year-versioned releases before 26.3 stay alone, 26.3 and newer get the flag
+        CHECK(!needsStackShadowPages("26.1", noArgs));
+        CHECK(!needsStackShadowPages("26.2", noArgs));
+        CHECK(needsStackShadowPages("26.3", noArgs));
+        CHECK(needsStackShadowPages("26.3-snapshot-10", noArgs));  // the version from the bug report
+        CHECK(needsStackShadowPages("26.3-rc2", noArgs));          // same crash, release-candidate id
+        CHECK(needsStackShadowPages("26.4", noArgs));
+        CHECK(needsStackShadowPages("26.10", noArgs));             // minor is numeric, not lexicographic
+        CHECK(needsStackShadowPages("27.1", noArgs));
+
+        // never override metadata or the user's own value
+        CHECK(!needsStackShadowPages("26.3", QStringList{ "-XX:StackShadowPages=32" }));
+        CHECK(!needsStackShadowPages("26.3", QStringList{ "-Xmx4g", "-XX:StackShadowPages=40" }));
+
+        // the injected flag matches what the official launcher passes
+        CHECK(QString::fromLatin1(Blamdom::NvidiaJvmFix::kStackShadowArg) == "-XX:StackShadowPages=32");
     }
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

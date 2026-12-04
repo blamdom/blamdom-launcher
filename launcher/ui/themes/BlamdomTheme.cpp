@@ -130,6 +130,10 @@ QToolButton[popupMode="1"] { padding-right: 18px; }
 QToolButton[primary="true"] { background: %ACC%; color: %ONACC%; border: 1px solid %ACCH%; border-radius: 18px; padding: 6px 16px; font-weight: 700; }
 QToolButton[primary="true"]:hover { background: %ACCH%; }
 QToolButton[primary="true"]:pressed { background: %ACCP%; }
+QToolButton[primary="true"]:disabled { background: %PANEL%; color: %DIM%; border-color: %LINE%; }
+QToolBar::separator { background: %LINE%; width: 1px; margin: 4px 6px; }
+/* long menus (server lists) scroll cleanly inside the rounded panel */
+QMenu::scroller { background: %PANEL%; border: none; }
 /* the instance-name label sizes itself to its text; borders/padding would clip it */
 EditableLabel QTextEdit { border: none; padding: 0; background: transparent; }
 
@@ -143,6 +147,7 @@ EditableLabel QTextEdit { border: none; padding: 0; background: transparent; }
 QPushButton { background: %SURF%; border: 1px solid %LINE2%; border-radius: 10px; padding: 6px 14px; min-height: 20px; }
 QPushButton:hover { border-color: %ACC%; }
 QPushButton:pressed { background: %SURF2%; }
+QPushButton:focus { border-color: %ACCH%; }
 QPushButton:default { background: %ACC%; color: %ONACC%; border: 1px solid %ACCH%; }
 QPushButton:default:hover { background: %ACCH%; }
 QPushButton:default:pressed { background: %ACCP%; }
@@ -158,7 +163,16 @@ QComboBox QAbstractItemView { background: %PANEL%; border: 1px solid %LINE2%; se
 
 QAbstractItemView { background: %BG%; alternate-background-color: #0d1a20; border: 1px solid %LINE%; border-radius: 12px;
     selection-background-color: %ACC%; selection-color: %ONACC%; outline: 0; }
+/* selection fades back when the window is not focused, so active items stand out */
+QAbstractItemView:!active { selection-background-color: %LINE2%; selection-color: %MUTED%; }
+/* hover states on lists/trees/tables (Fusion alone is nearly invisible on these surfaces);
+   the hover:selected rules keep an already-selected row from losing its ember highlight */
+QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { background: %SURF2%; border-radius: 6px; }
+QListView::item:hover:selected, QTreeView::item:hover:selected, QTableView::item:hover:selected { background: %ACC%; color: %ONACC%; }
+QHeaderView { background: %PANEL%; }
 QHeaderView::section { background: %PANEL%; color: %MUTED%; border: none; border-bottom: 1px solid %LINE%; padding: 6px 8px; font-weight: 600; }
+QHeaderView::section:hover { color: %TEXT%; }
+QHeaderView::section:pressed { color: %ACC%; }
 
 QCheckBox::indicator, QRadioButton::indicator { width: 14px; height: 14px; border: 1px solid %LINE2%; background: %SURF%; }
 QCheckBox::indicator { border-radius: 4px; }
@@ -167,9 +181,17 @@ QCheckBox::indicator:hover, QRadioButton::indicator:hover { border-color: %ACC%;
 QCheckBox::indicator:checked { background: %ACC%; border-color: %ACC%; }
 QRadioButton::indicator:checked { border-color: %ACC%; background: qradialgradient(cx: 0.5, cy: 0.5, radius: 0.5, fx: 0.5, fy: 0.5, stop: 0 %ACC%, stop: 0.5 %ACC%, stop: 0.56 %SURF%, stop: 1 %SURF%); }
 QCheckBox::indicator:disabled, QRadioButton::indicator:disabled { border-color: %LINE%; background: %PANEL%; }
+/* checkable group boxes get the same checkbox look */
+QGroupBox::indicator { width: 14px; height: 14px; border: 1px solid %LINE2%; border-radius: 4px; background: %SURF%; }
+QGroupBox::indicator:hover { border-color: %ACC%; }
+QGroupBox::indicator:checked { background: %ACC%; border-color: %ACC%; }
 QComboBox { padding-right: 26px; }
 QComboBox::drop-down { border: none; width: 24px; }
+/* spin box arrows sit on a clean hover pill instead of Fusion's beveled blocks */
+QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button { background: transparent; border: none; width: 18px; }
+QSpinBox::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover { background: %SURF2%; border-radius: 5px; }
 QTabWidget::pane { border: 1px solid %LINE%; border-radius: 12px; top: -1px; }
+QScrollArea { border: none; background: transparent; }
 QTabBar::tab { background: transparent; color: %MUTED%; padding: 8px 16px; border: none; border-bottom: 2px solid transparent; }
 QTabBar::tab:hover { color: %TEXT%; }
 QTabBar::tab:selected { color: %TEXT%; border-bottom: 2px solid %ACC%; }
@@ -190,6 +212,7 @@ QProgressBar { background: %SURF%; border: 1px solid %LINE2%; border-radius: 8px
 QProgressBar::chunk { background: %ACC%; border-radius: 7px; }
 
 QStatusBar { background: %PANEL%; border-top: 1px solid %LINE%; color: %MUTED%; }
+QStatusBar::item { border: none; }  /* drop Fusion's sunken frames around status labels */
 QSplitter::handle { background: %LINE%; }
 QLabel:disabled { color: %DIM%; }
 )");
