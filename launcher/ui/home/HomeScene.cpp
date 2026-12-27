@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <numbers>
 
 #include "BaseInstance.h"
 #include "InstanceSummary.h"
@@ -469,7 +470,7 @@ void HomeScene::paintSmoke(QPainter& p) const
         const double life = fract(t * 0.11 + i / 7.0);
         const double size = block * (0.55 + life * 0.8);
         QColor c = mix(QColor("#8fa8a0"), QColor("#ffffff"), m_light * 0.6);
-        c.setAlphaF(static_cast<float>(0.4 * std::sin(life * M_PI)));
+        c.setAlphaF(static_cast<float>(0.4 * std::sin(life * std::numbers::pi)));
         const double sway = std::sin(life * 5 + i) * block * 0.4;
         p.fillRect(QRectF(from.x() + life * block * 4 + sway - size / 2, from.y() - life * block * 9.5 - size, size, size), c);
     }

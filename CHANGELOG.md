@@ -6,6 +6,41 @@ All user-facing changes to the Blamdom Launcher.
 CI copies the matching `## <version>` section into the GitHub release notes,
 so a release without real notes means an entry was skipped.
 
+## 0.2.0 — 2026-12-27
+
+The whole launcher has a new look, matching mine.blamdom.dev.
+
+### New
+
+- **A home screen.** The Blamdom island sits at the top of the launcher, under
+  a sky that follows your local time, with a burning campfire and a HoloScreen
+  that shows the real time. Your selected instance is right on it, with Play,
+  Edit and Folder buttons, and Stop while the game runs.
+- **Pack updates in one click.** When one of our packs has a newer version, an
+  Update button appears next to Play. Worlds and settings stay as they are.
+- **Instance cards** with the Minecraft version and mod loader, instead of
+  small icons.
+- **A rebuilt Blamdom page** in Add Instance: the pack up front, and a picture
+  card for each of our mods.
+- **A proper sign-in screen** on first launch. With no instances yet, Add
+  Instance opens on our packs.
+
+### Improved
+
+- Settings, the instance editor and Add Instance share one cleaner layout.
+- Empty lists tell you what to do, and disabled mods show an empty checkbox.
+- "Launch" and "Kill" are now "Play" and "Stop".
+- The animation stops while a game is running or the window is in the
+  background. You can turn it off under View > Animate home scene (press Alt
+  to show the menu bar).
+
+### Fixed
+
+- The main button on our pack page installed a second copy if you already had
+  the pack. Update is now the main choice there.
+- Ticked checkboxes had no tick and dropdowns had no arrow.
+- The Blamdom page picked the wrong Java for Minecraft 26 packs.
+
 ## 0.1.15 — 2026-12-04
 
 ### Fixed
