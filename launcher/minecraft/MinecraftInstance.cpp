@@ -36,6 +36,7 @@
  */
 
 #include "MinecraftInstance.h"
+#include "ui/home/InstanceSummary.h"
 #include "Application.h"
 #include "BuildConfig.h"
 #include "Json.h"
@@ -1116,6 +1117,9 @@ QString MinecraftInstance::getStatusbarDescription()
     }
 
     QString description;
+    if (mcVersion.isEmpty()) {
+        mcVersion = InstanceSummary::version(this).section(QStringLiteral(" · "), 0, 0);  // components not resolved yet
+    }
     description.append(tr("Minecraft %1").arg(mcVersion));
     if (m_settings->get("ShowGameTime").toBool()) {
         if (lastTimePlayed() > 0 && lastLaunch() > 0) {

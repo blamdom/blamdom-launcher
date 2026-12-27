@@ -1084,6 +1084,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/LanguageSelectionWidget.h
     ui/widgets/LogView.cpp
     ui/widgets/LogView.h
+    ui/widgets/EmptyHint.cpp
+    ui/widgets/EmptyHint.h
     ui/widgets/InfoFrame.cpp
     ui/widgets/InfoFrame.h
     ui/widgets/ModFilterWidget.cpp
@@ -1120,6 +1122,8 @@ SET(LAUNCHER_SOURCES
     ui/home/HomeScene.cpp
     ui/home/HomeScene.h
     ui/home/InstanceSummary.cpp
+    ui/home/IslandBanner.cpp
+    ui/home/IslandBanner.h
     ui/home/InstanceSummary.h
     ui/instanceview/InstanceProxyModel.cpp
     ui/instanceview/InstanceProxyModel.h

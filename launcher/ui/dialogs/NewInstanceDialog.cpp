@@ -144,15 +144,26 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
 #endif
     }
 
-    auto* checkboxButtonsContainer = new QVBoxLayout(this);
-    checkboxButtonsContainer->addWidget(m_copyTemplateDirCheckbox);
-    checkboxButtonsContainer->setAlignment(m_copyTemplateDirCheckbox, Qt::AlignRight);
+    // Blamdom fork: header block, then the pages edge to edge, then one footer row
+    ui->verticalLayout->setContentsMargins(0, 0, 0, 0);
+    ui->verticalLayout->setSpacing(0);
+    ui->gridLayout_2->setContentsMargins(20, 16, 24, 16);
+    ui->gridLayout_2->setHorizontalSpacing(12);
+    ui->gridLayout_2->setVerticalSpacing(8);
 
-    checkboxButtonsContainer->addWidget(m_buttons);
+    // the option only means something once a template folder is set up
+    m_copyTemplateDirCheckbox->setVisible(m_copyTemplateDirCheckbox->isEnabled());
+
+    auto* checkboxButtonsContainer = new QHBoxLayout;
+    checkboxButtonsContainer->addWidget(m_copyTemplateDirCheckbox);
+    checkboxButtonsContainer->addWidget(m_buttons, 1);
     m_container->addButtons(checkboxButtonsContainer);
 
-    connect(m_container, &PageContainer::selectedPageChanged, this, [this](BasePage* /*previous*/, BasePage* /*selected*/) {
+    connect(m_container, &PageContainer::selectedPageChanged, this, [this](BasePage* /*previous*/, BasePage* page) {
         m_buttons->button(QDialogButtonBox::Ok)->setEnabled(m_creationTask && !instName().isEmpty());
+        if (page && page->id() != QLatin1String("blamdom")) {  // that page sets its own
+            setAcceptAction(page->id() == QLatin1String("import") ? tr("Import") : tr("Create"));
+        }
     });
 
     // Bonk Qt over its stupid head and make sure it understands which button is the default one...
@@ -160,7 +171,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     auto* okButton = m_buttons->button(QDialogButtonBox::Ok);
     okButton->setDefault(true);
     okButton->setAutoDefault(true);
-    okButton->setText(tr("OK"));
+    okButton->setText(tr("Create"));
     connect(okButton, &QPushButton::clicked, this, &NewInstanceDialog::accept);
 
     auto* cancelButton = m_buttons->button(QDialogButtonBox::Cancel);
@@ -256,6 +267,14 @@ QList<BasePage*> NewInstanceDialog::getPages()
     pages.append(new TechnicPage(this));
 
     return pages;
+}
+
+void NewInstanceDialog::setAcceptAction(const QString& text, bool primary)
+{
+    auto* button = m_buttons->button(QDialogButtonBox::Ok);
+    button->setText(text);
+    button->setAutoDefault(primary);
+    button->setDefault(primary);
 }
 
 QString NewInstanceDialog::dialogTitle()

@@ -15,13 +15,17 @@
 
 #pragma once
 
+#include <QApplication>
 #include <QEvent>
 #include <QListView>
+#include <QPainter>
+#include <QScrollArea>
 #include <QScrollBar>
+#include <QStackedLayout>
 #include <QStyledItemDelegate>
 
 class BasePage;
-const int pageIconSize = 24;
+const int pageIconSize = 20;
 
 class PageViewDelegate : public QStyledItemDelegate {
    public:
@@ -29,7 +33,61 @@ class PageViewDelegate : public QStyledItemDelegate {
     QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
     {
         QSize size = QStyledItemDelegate::sizeHint(option, index);
-        size.setHeight(qMax(size.height(), 32));
+        size.setHeight(qMax(size.height(), 40));
+        size.rwidth() += 34;
+        return size;
+    }
+
+    // Blamdom fork: quiet rows with an ember marker on the open page
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
+    {
+        QStyleOptionViewItem opt = option;
+        initStyleOption(&opt, index);
+        const bool selected = opt.state & QStyle::State_Selected;
+        const bool hovered = opt.state & QStyle::State_MouseOver;
+        const bool rtl = opt.direction == Qt::RightToLeft;
+        const QColor text = opt.palette.color(QPalette::Active, QPalette::Text);
+
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        const QRectF row = QRectF(opt.rect).adjusted(8, 2, -8, -2);
+        if (selected || hovered) {
+            QColor fill = text;
+            fill.setAlphaF(selected ? 0.10f : 0.05f);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(fill);
+            painter->drawRoundedRect(row, 9, 9);
+        }
+        if (selected) {
+            painter->setBrush(QApplication::palette().color(QPalette::Active, QPalette::Highlight));
+            painter->drawRoundedRect(QRectF(rtl ? row.right() - 4 : row.left(), row.center().y() - 9, 4, 18), 2, 2);
+        }
+        QRect icon(opt.rect.left() + 20, opt.rect.center().y() - pageIconSize / 2 + 1, pageIconSize, pageIconSize);
+        painter->setOpacity(selected || hovered ? 1.0 : 0.72);
+        opt.icon.paint(painter, QStyle::visualRect(opt.direction, opt.rect, icon));
+        QFont font = opt.font;
+        font.setBold(selected);
+        painter->setFont(font);
+        painter->setPen(text);
+        const QRect label = QStyle::visualRect(opt.direction, opt.rect, opt.rect.adjusted(20 + pageIconSize + 12, 0, -12, 0));
+        painter->drawText(label, QStyle::visualAlignment(opt.direction, Qt::AlignLeft | Qt::AlignVCenter), opt.text);
+        painter->restore();
+    }
+};
+
+//! Blamdom fork: only as big as the page on show, so one tall page doesn't set the size of the whole window.
+class PageStack : public QStackedLayout {
+   public:
+    QSize minimumSize() const override
+    {
+        auto* page = currentWidget();
+        if (!page) {
+            return {};
+        }
+        QSize size = page->minimumSizeHint().expandedTo(page->minimumSize());
+        if (page->findChild<QScrollArea*>()) {
+            size.setHeight(qMin(size.height(), 420));  // scrolls by itself, a second scroll bar would only confuse
+        }
         return size;
     }
 };
@@ -88,12 +146,14 @@ class PageView : public QListView {
     {
         setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Expanding);
         setItemDelegate(new PageViewDelegate(this));
+        setObjectName("pageList");
+        setMouseTracking(true);
         setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     }
 
     virtual QSize sizeHint() const
     {
-        int width = sizeHintForColumn(0) + frameWidth() * 2 + 5;
+        int width = qMax(188, sizeHintForColumn(0) + frameWidth() * 2 + 5);
         if (verticalScrollBar()->isVisible())
             width += verticalScrollBar()->width();
         return QSize(width, 100);

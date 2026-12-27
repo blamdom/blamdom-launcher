@@ -2,73 +2,40 @@
 <ui version="4.0">
  <class>LoginWizardPage</class>
  <widget class="QWidget" name="LoginWizardPage">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>400</width>
-    <height>300</height>
-   </rect>
-  </property>
-  <property name="windowTitle">
-   <string>Form</string>
-  </property>
+  <property name="geometry"><rect><x>0</x><y>0</y><width>720</width><height>420</height></rect></property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QLabel" name="label">
-     <property name="text">
-      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:14pt; font-weight:600;&quot;&gt;Add Microsoft account&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-     </property>
-     <property name="textFormat">
-      <enum>Qt::RichText</enum>
-     </property>
-     <property name="wordWrap">
-      <bool>true</bool>
-     </property>
+    <widget class="IslandBanner" name="banner">
+     <property name="minimumSize"><size><width>560</width><height>300</height></size></property>
+     <layout class="QHBoxLayout" name="bannerLayout" stretch="4,5">
+      <item>
+       <layout class="QVBoxLayout" name="textLayout">
+        <property name="spacing"><number>12</number></property>
+        <property name="leftMargin"><number>32</number></property>
+        <property name="topMargin"><number>32</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>32</number></property>
+        <item><spacer name="topSpacer"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property></spacer></item>
+        <item><widget class="QLabel" name="packTitle"><property name="text"><string>Sign in to play</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item><widget class="QLabel" name="packMeta"><property name="text"><string>Use the Microsoft account that owns Minecraft. You can also skip this and sign in later under Accounts.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item>
+         <layout class="QHBoxLayout" name="buttonLayout">
+          <item><widget class="QPushButton" name="pushButton"><property name="minimumSize"><size><width>0</width><height>42</height></size></property><property name="text"><string>Sign in with Microsoft</string></property><property name="home" stdset="0"><string notr="true">primary</string></property></widget></item>
+          <item><spacer name="buttonSpacer"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property></spacer></item>
+         </layout>
+        </item>
+        <item><spacer name="bottomSpacer"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property></spacer></item>
+       </layout>
+      </item>
+      <item><spacer name="artSpacer"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property></spacer></item>
+     </layout>
     </widget>
-   </item>
-   <item>
-    <widget class="QLabel" name="label_2">
-     <property name="text">
-      <string>In order to play Minecraft, you must have at least one Microsoft account logged in. Do you want to log in now?</string>
-     </property>
-     <property name="wordWrap">
-      <bool>true</bool>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="Line" name="line">
-     <property name="orientation">
-      <enum>Qt::Horizontal</enum>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QPushButton" name="pushButton">
-     <property name="text">
-      <string>Add Microsoft account</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <spacer name="verticalSpacer">
-     <property name="orientation">
-      <enum>Qt::Vertical</enum>
-     </property>
-     <property name="sizeHint" stdset="0">
-      <size>
-       <width>20</width>
-       <height>156</height>
-      </size>
-     </property>
-    </spacer>
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget><class>IslandBanner</class><extends>QFrame</extends><header>ui/home/IslandBanner.h</header><container>1</container></customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
- <buttongroups>
-  <buttongroup name="buttonGroup"/>
- </buttongroups>
 </ui>

@@ -84,7 +84,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     const auto* view = qobject_cast<const InstanceView*>(opt.widget);
     const qreal hover = view ? view->hoverAmount(index) : 0;
     const auto group = enabled ? QPalette::Active : QPalette::Disabled;
-    const QColor accent = opt.palette.color(QPalette::Active, QPalette::Highlight);
+    const QColor accent = QApplication::palette().color(QPalette::Active, QPalette::Highlight);  // the list's own is a muted row color
     const QColor text = opt.palette.color(group, QPalette::Text);
     const QColor surface = opt.palette.color(QPalette::Active, QPalette::Button);
 

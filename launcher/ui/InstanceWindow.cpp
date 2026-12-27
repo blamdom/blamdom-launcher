@@ -55,7 +55,7 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
     setAttribute(Qt::WA_DeleteOnClose);
 
     auto icon = APPLICATION->icons()->getIcon(m_instance->iconKey());
-    QString windowTitle = tr("Console window for ") + m_instance->name();
+    QString windowTitle = m_instance->name();
 
     // Set window properties
     {
@@ -74,7 +74,7 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
 
     // Add custom buttons to the page container layout.
     {
-        auto horizontalLayout = new QHBoxLayout(this);
+        auto horizontalLayout = new QHBoxLayout;
         horizontalLayout->setObjectName(QStringLiteral("horizontalLayout"));
         horizontalLayout->setContentsMargins(0, 0, 6, 6);
 
@@ -86,13 +86,20 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         auto spacer = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
         horizontalLayout->addSpacerItem(spacer);
 
+        // Blamdom fork: a plain Play button, with the other ways to launch behind a small menu next to it
+        m_playButton = new QPushButton(this);
+        m_playButton->setText(tr("&Play"));
+        m_playButton->setToolTip(tr("Launch the instance"));
+        m_playButton->setProperty("primary", true);
+        horizontalLayout->addWidget(m_playButton);
+        connect(m_playButton, &QPushButton::clicked, this, [this] { APPLICATION->launch(m_instance); });
+
         m_launchButton = new QToolButton(this);
-        m_launchButton->setText(tr("&Launch"));
-        m_launchButton->setToolTip(tr("Launch the instance"));
-        m_launchButton->setPopupMode(QToolButton::MenuButtonPopup);
-        m_launchButton->setMinimumWidth(80);  // HACK!!
+        m_launchButton->setObjectName("launchOptions");
+        m_launchButton->setToolTip(tr("More ways to launch"));
+        m_launchButton->setAccessibleName(tr("More ways to launch"));
+        m_launchButton->setPopupMode(QToolButton::InstantPopup);
         horizontalLayout->addWidget(m_launchButton);
-        connect(m_launchButton, &QPushButton::clicked, this, [this] { APPLICATION->launch(m_instance); });
 
         m_restartButton = new QPushButton(this);
         m_restartButton->setText(tr("&Restart"));
@@ -103,8 +110,8 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         m_restartButton->hide();
 
         m_killButton = new QPushButton(this);
-        m_killButton->setText(tr("&Kill"));
-        m_killButton->setToolTip(tr("Kill the running instance"));
+        m_killButton->setText(tr("&Stop"));
+        m_killButton->setToolTip(tr("Force the running game to close"));
         m_killButton->setShortcut(QKeySequence(tr("Ctrl+K")));
         horizontalLayout->addWidget(m_killButton);
         connect(m_killButton, &QPushButton::clicked, this, [this] { APPLICATION->kill(m_instance); });
@@ -164,9 +171,11 @@ void InstanceWindow::updateButtons()
     const bool running = m_instance->isRunning();
 
     m_launchButton->setVisible(!running);
+    m_playButton->setVisible(!running);
     m_restartButton->setVisible(running);
 
     m_launchButton->setEnabled(m_instance->canLaunch());
+    m_playButton->setEnabled(m_instance->canLaunch());
     m_restartButton->setEnabled(running && !m_restartQueued);
     m_killButton->setEnabled(running);
 

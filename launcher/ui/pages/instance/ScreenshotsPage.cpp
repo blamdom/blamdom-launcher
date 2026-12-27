@@ -37,6 +37,7 @@
 
 #include "ScreenshotsPage.h"
 #include "BuildConfig.h"
+#include "ui/widgets/EmptyHint.h"
 #include "ui_ScreenshotsPage.h"
 
 #include <QClipboard>
@@ -587,6 +588,9 @@ void ScreenshotsPage::openedImpl()
         const auto idx = m_model->setRootPath(path);
         if (idx.isValid()) {
             ui->listView->setModel(m_filterModel.get());
+            if (!ui->listView->viewport()->findChild<EmptyHint*>()) {
+                new EmptyHint(ui->listView, tr("No screenshots yet"), tr("Press F2 in the game and they land here."));
+            }
             connect(ui->listView->selectionModel(), &QItemSelectionModel::selectionChanged, this,
                     &ScreenshotsPage::onCurrentSelectionChanged);
             onCurrentSelectionChanged(ui->listView->selectionModel()->selection());  // set initial button enable states

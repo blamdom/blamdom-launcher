@@ -86,14 +86,12 @@ void ProjectItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
         painter->save();
 
         auto font = opt.font;
-        if (isChecked) {
-            font.setBold(true);
-        }
+        font.setBold(true);
         if (isInstalled) {
             title = tr("%1 [installed]").arg(title);
         }
 
-        font.setPointSize(font.pointSize() + 2);
+        font.setPointSize(font.pointSize() + 1);
         painter->setFont(font);
 
         title_height = QFontMetrics(font).height();

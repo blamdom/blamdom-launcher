@@ -340,7 +340,7 @@
     <iconset theme="launch"/>
    </property>
    <property name="text">
-    <string>&amp;Launch</string>
+    <string>&amp;Play</string>
    </property>
    <property name="toolTip">
     <string>Launch the selected instance.</string>
@@ -351,10 +351,10 @@
     <iconset theme="status-bad"/>
    </property>
    <property name="text">
-    <string>&amp;Kill</string>
+    <string>&amp;Stop</string>
    </property>
    <property name="toolTip">
-    <string>Kill the running instance.</string>
+    <string>Force the running game to close.</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+K</string>

@@ -39,6 +39,7 @@
 #include "Application.h"
 #include "ServerPingTask.h"
 #include "ui/dialogs/CustomMessageBox.h"
+#include "ui/widgets/EmptyHint.h"
 #include "ui_ServersPage.h"
 
 #include <FileSystem.h>
@@ -575,6 +576,7 @@ ServersPage::ServersPage(MinecraftInstance* inst, QWidget* parent) : QMainWindow
     m_model = new ServersModel(inst->gameRoot(), this);
     ui->serversView->setIconSize(QSize(64, 64));
     ui->serversView->setModel(m_model);
+    new EmptyHint(ui->serversView, tr("No servers yet"), tr("Add one and it is waiting in the game's server list."));
     ui->serversView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui->serversView, &QTreeView::customContextMenuRequested, this, &ServersPage::ShowContextMenu);
     connect(ui->serversView, &QAbstractItemView::activated, this, [this](const QModelIndex& index) {

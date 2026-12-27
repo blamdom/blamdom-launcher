@@ -2,211 +2,88 @@
 <ui version="4.0">
  <class>BlamdomPage</class>
  <widget class="QWidget" name="BlamdomPage">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>875</width>
-    <height>745</height>
-   </rect>
-  </property>
+  <property name="geometry"><rect><x>0</x><y>0</y><width>875</width><height>620</height></rect></property>
   <layout class="QVBoxLayout" name="mainLayout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
    <item>
-    <widget class="QLabel" name="headerLabel">
-     <property name="text">
-      <string>Blamdom packs — built by us, hosted by us, no middlemen.</string>
-     </property>
+    <widget class="QScrollArea" name="scrollArea">
+     <property name="frameShape"><enum>QFrame::Shape::NoFrame</enum></property>
+     <property name="widgetResizable"><bool>true</bool></property>
+     <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum></property>
+     <widget class="QWidget" name="scrollContents">
+      <layout class="QVBoxLayout" name="contentLayout">
+       <property name="spacing"><number>14</number></property>
+       <property name="leftMargin"><number>0</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>8</number></property>
+       <property name="bottomMargin"><number>0</number></property>
+       <item>
+        <widget class="QLineEdit" name="searchEdit">
+         <property name="placeholderText"><string>Search packs</string></property>
+         <property name="clearButtonEnabled"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTreeView" name="packView">
+         <property name="maximumSize"><size><width>16777215</width><height>150</height></size></property>
+         <property name="rootIsDecorated"><bool>false</bool></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="IslandBanner" name="banner">
+         <property name="minimumSize"><size><width>0</width><height>250</height></size></property>
+         <layout class="QHBoxLayout" name="bannerLayout" stretch="1,1">
+          <item>
+           <layout class="QVBoxLayout" name="bannerText">
+            <property name="spacing"><number>8</number></property>
+            <property name="leftMargin"><number>24</number></property>
+            <property name="topMargin"><number>22</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>22</number></property>
+            <item><widget class="QLabel" name="packTitle"><property name="wordWrap"><bool>true</bool></property></widget></item><item><widget class="QLabel" name="packMeta"><property name="wordWrap"><bool>true</bool></property></widget></item><item><widget class="QLabel" name="packDescription"><property name="wordWrap"><bool>true</bool></property></widget></item>
+            <item><spacer name="bannerSpacer"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property></spacer></item>
+            <item><widget class="QLabel" name="packStatusLabel"><property name="wordWrap"><bool>true</bool></property></widget></item><item><widget class="QLabel" name="javaStatusLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+            <item>
+             <layout class="QHBoxLayout" name="packButtons">
+              <property name="spacing"><number>10</number></property>
+              <item><widget class="QPushButton" name="updateButton"><property name="home" stdset="0"><string notr="true">primary</string></property></widget></item>
+              <item><widget class="QPushButton" name="javaButton"><property name="home" stdset="0"><string notr="true">ghost</string></property><property name="text"><string>Download Java</string></property></widget></item>
+              <item><spacer name="packButtonsSpacer"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property></spacer></item>
+             </layout>
+            </item>
+           </layout>
+          </item>
+          <item><spacer name="bannerArt"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property></spacer></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="modsHeaderLayout" stretch="0,1,0">
+         <property name="spacing"><number>14</number></property>
+         <item><widget class="QLabel" name="modsHeader"><property name="text"><string>Our mods</string></property></widget></item>
+         <item><widget class="QLabel" name="modsStatusLabel"><property name="muted" stdset="0"><bool>true</bool></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+         <item><widget class="QPushButton" name="modsUpdateButton"/></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QGridLayout" name="modsGrid" columnstretch="1,1">
+         <property name="horizontalSpacing"><number>12</number></property>
+         <property name="verticalSpacing"><number>12</number></property>
+        </layout>
+       </item>
+       <item><spacer name="contentSpacer"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property></spacer></item>
+      </layout>
+     </widget>
     </widget>
    </item>
-   <item>
-    <widget class="QLineEdit" name="searchEdit">
-     <property name="placeholderText">
-      <string>Search packs...</string>
-     </property>
-     <property name="clearButtonEnabled">
-      <bool>true</bool>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <layout class="QGridLayout" name="packGrid">
-     <item row="0" column="0">
-      <widget class="QTreeView" name="packView">
-       <property name="alternatingRowColors">
-        <bool>true</bool>
-       </property>
-       <property name="iconSize">
-        <size>
-         <width>48</width>
-         <height>48</height>
-        </size>
-       </property>
-       <property name="verticalScrollMode">
-        <enum>QAbstractItemView::ScrollPerPixel</enum>
-       </property>
-       <property name="rootIsDecorated">
-        <bool>false</bool>
-       </property>
-      </widget>
-     </item>
-     <item row="0" column="1">
-      <widget class="ProjectDescriptionPage" name="packDescription">
-       <property name="openExternalLinks">
-        <bool>true</bool>
-       </property>
-       <property name="openLinks">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item>
-    <widget class="QFrame" name="statusFrame">
-     <property name="frameShape">
-      <enum>QFrame::StyledPanel</enum>
-     </property>
-     <layout class="QVBoxLayout" name="statusOuter">
-      <property name="leftMargin">
-       <number>8</number>
-      </property>
-      <property name="topMargin">
-       <number>6</number>
-      </property>
-      <property name="rightMargin">
-       <number>8</number>
-      </property>
-      <property name="bottomMargin">
-       <number>6</number>
-      </property>
-      <property name="spacing">
-       <number>4</number>
-      </property>
-      <item>
-       <layout class="QHBoxLayout" name="packStatusLayout">
-        <item>
-         <widget class="QLabel" name="packStatusLabel">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="text">
-           <string/>
-          </property>
-          <property name="wordWrap">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="updateButton">
-          <property name="text">
-           <string>Update pack</string>
-          </property>
-          <property name="visible">
-           <bool>false</bool>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </item>
-      <item>
-       <layout class="QHBoxLayout" name="javaStatusLayout">
-        <item>
-         <widget class="QLabel" name="javaStatusLabel">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="text">
-           <string/>
-          </property>
-          <property name="wordWrap">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="javaButton">
-          <property name="text">
-           <string>Download Java (Temurin)</string>
-          </property>
-          <property name="visible">
-           <bool>false</bool>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </item>
-     </layout>
-    </widget>
-   </item>
-   <item>
-    <widget class="QLabel" name="modsHeader">
-     <property name="text">
-      <string>Our mods (shipped in the packs, available standalone)</string>
-     </property>
-     <property name="font">
-      <font>
-       <bold>true</bold>
-      </font>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QTextBrowser" name="modsText">
-     <property name="openExternalLinks">
-      <bool>true</bool>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <layout class="QHBoxLayout" name="modsStatusLayout">
-     <item>
-      <widget class="QLabel" name="modsStatusLabel">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="text">
-        <string/>
-       </property>
-       <property name="wordWrap">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="modsUpdateButton">
-       <property name="text">
-        <string>Update mod</string>
-       </property>
-       <property name="visible">
-        <bool>false</bool>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   </layout>
+  </layout>
  </widget>
  <customwidgets>
-  <customwidget>
-   <class>ProjectDescriptionPage</class>
-   <extends>QTextBrowser</extends>
-   <header>ui/widgets/ProjectDescriptionPage.h</header>
-  </customwidget>
+  <customwidget><class>IslandBanner</class><extends>QFrame</extends><header>ui/home/IslandBanner.h</header><container>1</container></customwidget>
  </customwidgets>
- <tabstops>
-  <tabstop>searchEdit</tabstop>
-  <tabstop>packView</tabstop>
- </tabstops>
  <resources/>
  <connections/>
 </ui>

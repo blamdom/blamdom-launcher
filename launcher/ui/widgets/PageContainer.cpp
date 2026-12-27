@@ -40,11 +40,13 @@
 #include "PageContainer_p.h"
 
 #include <QDialogButtonBox>
+#include <QFrame>
 #include <QGridLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QSortFilterProxyModel>
 #include <QStackedLayout>
 #include <QStyledItemDelegate>
@@ -156,30 +158,38 @@ void PageContainer::refreshContainer()
 
 void PageContainer::createUI()
 {
-    m_pageStack = new QStackedLayout;
+    // Blamdom fork: one shell for settings, instance and new-instance windows:
+    // navigation on the left, a big title, room to breathe, and a footer for the buttons.
+    m_pageStack = new PageStack;
     m_pageList = new PageView;
     m_header = new QLabel();
+    m_header->setObjectName("pageHeader");
+    QFont headerFont = m_header->font();  // for themes without our stylesheet
+    headerFont.setBold(true);
+    headerFont.setPointSize(headerFont.pointSize() + 6);
+    m_header->setFont(headerFont);
 
-    QFont headerLabelFont = m_header->font();
-    headerLabelFont.setBold(true);
-    const int pointSize = headerLabelFont.pointSize();
-    if (pointSize > 0) {
-        headerLabelFont.setPointSize(pointSize + 2);
-    }
-    m_header->setFont(headerLabelFont);
-
-    auto* headerHLayout = new QHBoxLayout;
-    headerHLayout->addWidget(m_header);
-    headerHLayout->setContentsMargins(0, 6, 0, 0);
-
-    m_pageStack->setContentsMargins(0, 0, 0, 0);
     m_pageStack->addWidget(new QWidget(this));
 
+    auto* content = new QVBoxLayout;
+    content->setContentsMargins(24, 18, 24, 16);
+    content->setSpacing(12);
+    content->addWidget(m_header);
+    auto* pageHost = new QWidget;
+    pageHost->setLayout(m_pageStack);
+    auto* scroll = new QScrollArea;
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setMinimumSize(420, 300);
+    scroll->setWidget(pageHost);
+    content->addWidget(scroll, 1);
+
     m_layout = new QGridLayout;
-    m_layout->addLayout(headerHLayout, 0, 1, 1, 1);
-    m_layout->addWidget(m_pageList, 0, 0, 3, 1);
-    m_layout->addLayout(m_pageStack, 1, 1, 1, 1);
+    m_layout->setSpacing(0);
+    m_layout->addWidget(m_pageList, 0, 0, 2, 1);
+    m_layout->addLayout(content, 0, 1, 1, 1);
     m_layout->setColumnStretch(1, 4);
+    m_layout->setRowStretch(0, 1);
     m_layout->setContentsMargins(0, 0, 0, 0);
     setLayout(m_layout);
 }
@@ -197,12 +207,18 @@ void PageContainer::retranslate()
 
 void PageContainer::addButtons(QWidget* buttons)
 {
-    m_layout->addWidget(buttons, 2, 1, 1, 2);
+    auto* row = new QHBoxLayout;
+    row->addWidget(buttons);
+    addButtons(row);
 }
 
 void PageContainer::addButtons(QLayout* buttons)
 {
-    m_layout->addLayout(buttons, 2, 1, 1, 2);
+    auto* footer = new QFrame(this);
+    footer->setObjectName("pageFooter");
+    buttons->setContentsMargins(24, 12, 24, 12);
+    footer->setLayout(buttons);
+    m_layout->addWidget(footer, 1, 1, 1, 1);
 }
 
 void PageContainer::useSidebarStyle(bool sidebar)
@@ -222,6 +238,7 @@ void PageContainer::showPage(int row)
     }
     if (m_currentPage) {
         m_pageStack->setCurrentIndex(m_currentPage->stackIndex);
+        m_pageStack->invalidate();
         m_header->setText(m_currentPage->displayName());
         m_currentPage->opened();
     } else {

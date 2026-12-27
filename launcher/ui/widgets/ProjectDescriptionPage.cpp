@@ -6,6 +6,7 @@
 
 ProjectDescriptionPage::ProjectDescriptionPage(QWidget* parent) : QTextBrowser(parent), m_image_text_object(new VariableSizedImageObject)
 {
+    setPlaceholderText(tr("Pick something on the left to read about it."));
     m_image_text_object->setParent(this);
     document()->documentLayout()->registerHandler(QTextFormat::ImageObject, m_image_text_object.get());
 }

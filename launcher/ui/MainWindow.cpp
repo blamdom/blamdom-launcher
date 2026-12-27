@@ -174,7 +174,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         }
         if (auto* layout = ui->instanceToolBar->layout()) {
-            layout->setSpacing(8);
+            layout->setSpacing(2);
         }
 
         // Blamdom fork: Add Instance is the blue primary call-to-action
@@ -730,12 +730,8 @@ void MainWindow::checkAndUpdateBlamdomPack(BaseInstance* inst)
     }
 
     const QString oldVer = installed.installedVersion.isEmpty() ? tr("unknown") : installed.installedVersion;
-    QString text = tr("This updates “%1” to <b>v%2</b> in place.<br>"
-                      "Current: %3 · New: v%4<br>"
-                      "Your saves and settings are kept; pack files are updated and old "
-                      "versions of pack files are removed.")
-                       .arg(installed.instanceName.toHtmlEscaped(), live->version.toHtmlEscaped(), oldVer.toHtmlEscaped(),
-                            live->version.toHtmlEscaped());
+    QString text = tr("<b>%1</b> goes from %2 to <b>%3</b>.<br>Your worlds and settings stay as they are.")
+                       .arg(installed.instanceName.toHtmlEscaped(), oldVer.toHtmlEscaped(), live->version.toHtmlEscaped());
     if (const auto news = Blamdom::BlamdomAPI::changesSince(live->history, installed.installedVersion); !news.isEmpty()) {
         QStringList escaped;
         for (const auto& line : news) {
@@ -743,10 +739,11 @@ void MainWindow::checkAndUpdateBlamdomPack(BaseInstance* inst)
         }
         text += tr("<br><br><b>What's new:</b><br>• %1").arg(escaped.join(QStringLiteral("<br>• ")));
     }
-    auto response = CustomMessageBox::selectable(this, tr("Update %1?").arg(installed.packName), text, QMessageBox::Question,
-                                                 QMessageBox::Yes | QMessageBox::No)
-                        ->exec();
-    if (response != QMessageBox::Yes) {
+    auto* question = CustomMessageBox::selectable(this, tr("Update %1?").arg(installed.packName), text, QMessageBox::NoIcon,
+                                                  QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    question->button(QMessageBox::Yes)->setText(tr("Update"));
+    question->button(QMessageBox::No)->setText(tr("Not now"));
+    if (question->exec() != QMessageBox::Yes) {
         return;
     }
 

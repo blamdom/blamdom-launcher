@@ -43,6 +43,7 @@
 #include "tasks/ConcurrentTask.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/ProgressDialog.h"
+#include "ui/widgets/EmptyHint.h"
 #include "ui_WorldListPage.h"
 
 #include <ui/widgets/PageContainer.h>
@@ -129,6 +130,7 @@ WorldListPage::WorldListPage(MinecraftInstance* inst, WorldList* worlds, QWidget
     m_ui->worldTreeView->installEventFilter(this);
     m_ui->worldTreeView->setContextMenuPolicy(Qt::CustomContextMenu);
     m_ui->worldTreeView->setIconSize(QSize(64, 64));
+    new EmptyHint(m_ui->worldTreeView, tr("No worlds yet"), tr("Worlds you create in the game show up here. You can also add one from a zip."));
     m_ui->worldTreeView->setItemDelegate(new MultiDecorationItemDelegate(this));
     connect(m_ui->worldTreeView, &QTreeView::customContextMenuRequested, this, &WorldListPage::ShowContextMenu);
     connect(m_ui->worldTreeView, &QAbstractItemView::activated, this, [this] {

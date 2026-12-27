@@ -2,6 +2,8 @@
 
 #include <QContextMenuEvent>
 #include <QCryptographicHash>
+#include <QPainter>
+#include <QStyleOptionToolButton>
 #include <QToolButton>
 
 #include <algorithm>
@@ -44,6 +46,26 @@ class ActionButton : public QToolButton {
             setHidden(!m_action->isVisible());
         }
         setFocusPolicy(Qt::NoFocus);
+    }
+
+   protected:
+    void paintEvent(QPaintEvent* event) override
+    {
+        QStyleOptionToolButton option;
+        initStyleOption(&option);
+        const auto* bar = qobject_cast<QToolBar*>(parentWidget());
+        if (!option.icon.isNull() || !bar || bar->orientation() != Qt::Vertical) {
+            QToolButton::paintEvent(event);
+            return;
+        }
+        // Blamdom fork: styles center text-only buttons, but a column of actions reads better aligned
+        const QString text = option.text;
+        option.text.clear();
+        QPainter painter(this);
+        style()->drawComplexControl(QStyle::CC_ToolButton, &option, &painter, this);
+        painter.setPen(palette().color(isEnabled() ? QPalette::Active : QPalette::Disabled, QPalette::ButtonText));
+        painter.drawText(rect().adjusted(12, 0, -8, 0),
+                         QStyle::visualAlignment(layoutDirection(), Qt::AlignLeft | Qt::AlignVCenter) | Qt::TextShowMnemonic, text);
     }
 
    private:

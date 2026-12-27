@@ -36,6 +36,7 @@
 #include "ExternalResourcesPage.h"
 #include "ui/MultiDecorationItemDelegate.h"
 #include "ui/dialogs/CustomMessageBox.h"
+#include "ui/widgets/EmptyHint.h"
 #include "ui_ExternalResourcesPage.h"
 
 #include "DesktopServices.h"
@@ -67,6 +68,7 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
     m_ui->treeView->setModel(m_filterModel);
 
     m_ui->treeView->setItemDelegate(new MultiDecorationItemDelegate(this));
+    new EmptyHint(m_ui->treeView, tr("Nothing here yet"), tr("Use the buttons on the right to download or add some, or drop files in here."));
     // must come after setModel
     const auto& resizeModes = m_model->columnResizeModes();
     for (int i = 0; i < resizeModes.count(); ++i) {

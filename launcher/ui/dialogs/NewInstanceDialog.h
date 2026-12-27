@@ -62,6 +62,8 @@ class NewInstanceDialog : public QDialog, public BasePageProvider {
 
     void updateDialogState();
 
+    //! Blamdom fork: what the accept button says, and whether it is the highlighted choice.
+    void setAcceptAction(const QString& text, bool primary = true);
     void setSuggestedPack(const QString& name = QString(), InstanceTask* task = nullptr);
     void setSuggestedPack(const QString& name, QString version, InstanceTask* task = nullptr);
     void setSuggestedIconFromFile(const QString& path, const QString& name);

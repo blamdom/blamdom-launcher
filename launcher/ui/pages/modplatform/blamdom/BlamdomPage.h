@@ -64,10 +64,16 @@ class BlamdomPage : public QWidget, public ModpackProviderBasePage {
     /** Get the current term in the search bar. */
     [[nodiscard]] virtual QString getSerachTerm() const override;
 
+   protected:
+    void resizeEvent(QResizeEvent* event) override;
+
    private:
     void refresh();
     void suggestCurrent();
     void applyFilter();
+    void showMessage(const QString& title, const QString& text);
+    void showMods();
+    void arrangeMods();
 
     //! Scan our installed pack instances: write Blamdom provider metadata for
     //! our own mods found in their mods folders, and collect the ones that
@@ -111,6 +117,7 @@ class BlamdomPage : public QWidget, public ModpackProviderBasePage {
 
     QList<Blamdom::Pack> m_packs;
     QList<Blamdom::Mod> m_mods;
+    QList<QWidget*> m_modCards;
     QList<Blamdom::InstalledPack> m_installed;
     QList<ModUpdate> m_modUpdates;
     QList<ModUpdate> m_pendingMods;
