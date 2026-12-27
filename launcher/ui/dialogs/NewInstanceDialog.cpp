@@ -207,13 +207,11 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
 
     updateDialogState();
 
-    if (APPLICATION->settings()->get("NewInstanceGeometry").isValid()) {
-        restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("NewInstanceGeometry").toString().toUtf8()));
-    } else {
-        auto* screen = parent->screen();
-        auto geometry = screen->availableSize();
-        resize(width(), qMin(geometry.height() - 50, 710));
-    }
+    // Blamdom fork: open big enough for the pages; the minimum also lifts small sizes saved by older versions
+    const auto available = parent ? parent->screen()->availableSize() - QSize(40, 60) : QSize(1000, 790);
+    setMinimumSize(QSize(860, 600).boundedTo(available));
+    resize(QSize(1000, 790).boundedTo(available));
+    restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("NewInstanceGeometry").toString().toUtf8()));
 
     connect(m_container, &PageContainer::selectedPageChanged, this, &NewInstanceDialog::selectedPageChanged);
 }
