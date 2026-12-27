@@ -1,0 +1,13 @@
+<RCC>
+    <qresource prefix="/blamdom">
+        <file>island-night.jpg</file>
+        <file>island-day.jpg</file>
+        <file>island-mask.png</file>
+        <file>screen-mask.png</file>
+        <file>fonts/Figtree-400.ttf</file>
+        <file>fonts/Figtree-700.ttf</file>
+        <file>fonts/Gabarito-700.ttf</file>
+        <file>fonts/Figtree-OFL.txt</file>
+        <file>fonts/Gabarito-OFL.txt</file>
+    </qresource>
+</RCC>

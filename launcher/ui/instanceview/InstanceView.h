@@ -36,6 +36,8 @@
 #pragma once
 
 #include <QCache>
+#include <QPersistentModelIndex>
+#include <QVariantAnimation>
 #include <QLineEdit>
 #include <QListView>
 #include <QScrollBar>
@@ -78,6 +80,8 @@ class InstanceView : public QAbstractItemView {
     virtual QRegion visualRegionForSelection(const QItemSelection& selection) const override;
 
     int spacing() const { return m_spacing; };
+    //! Blamdom fork: 0..1, how far the hover highlight of this card has faded in
+    qreal hoverAmount(const QModelIndex& index) const;
     void setPaintCat(bool visible);
 
    public slots:
@@ -94,8 +98,6 @@ class InstanceView : public QAbstractItemView {
    signals:
     void droppedURLs(QList<QUrl> urls);
     void groupStateChanged(QString group, bool collapsed);
-    // Blamdom fork: the welcome card's "+ Add Instance" pill was clicked
-    void addInstanceRequested();
 
    protected:
     bool isIndexHidden(const QModelIndex& index) const override;
@@ -103,6 +105,7 @@ class InstanceView : public QAbstractItemView {
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void mouseDoubleClickEvent(QMouseEvent* event) override;
+    bool viewportEvent(QEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
 
@@ -122,12 +125,13 @@ class InstanceView : public QAbstractItemView {
     visibilityFunction m_fVisibility;
 
     // geometry
-    int m_leftMargin = 5;
-    int m_rightMargin = 5;
-    int m_bottomMargin = 5;
-    int m_categoryMargin = 5;
-    int m_spacing = 5;
-    int m_itemWidth = 100;
+    int m_leftMargin = 20;
+    int m_rightMargin = 24;  // leaves room for the scroll bar
+    int m_bottomMargin = 16;
+    int m_categoryMargin = 8;
+    int m_spacing = 10;
+    int m_minItemWidth = 220;
+    int m_maxItemWidth = 340;
     int m_currentItemsPerRow = -1;
     int m_currentCursorColumn = -1;
     mutable QCache<int, QRect> m_geometryCache;
@@ -141,8 +145,8 @@ class InstanceView : public QAbstractItemView {
     QItemSelectionModel::SelectionFlag m_ctrlDragSelectionFlag;
     QPoint m_lastDragPosition;
 
-    // Blamdom fork: rect of the welcome card's "+ Add Instance" pill (viewport coords, when drawn)
-    QRect m_welcomePill;
+    QPersistentModelIndex m_hovered;
+    QVariantAnimation m_hoverAnimation;
 
     VisualGroup* category(const QModelIndex& index) const;
     VisualGroup* category(const QString& cat) const;
@@ -152,6 +156,7 @@ class InstanceView : public QAbstractItemView {
     int contentWidth() const;
 
    private: /* methods */
+    void setHovered(const QModelIndex& index);
     int itemWidth() const;
     int calculateItemsPerRow() const;
     int verticalScrollToValue(const QModelIndex& index, const QRect& rect, QListView::ScrollHint hint) const;

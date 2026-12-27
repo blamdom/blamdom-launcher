@@ -18,6 +18,10 @@
 
 #include "BlamdomTheme.h"
 
+#include <QApplication>
+#include <QDebug>
+#include <QFontDatabase>
+
 namespace {
 // "Cozy Night" palette (design direction B, approved by Dominic, Nov 2026):
 // midnight-teal surfaces with an ember-amber primary action; the green cube stays for brand.
@@ -38,6 +42,29 @@ constexpr const char* kAccP = "#d97706";    // pressed (deeper amber)
 constexpr const char* kOnAcc = "#241503";   // dark brown text on amber
 constexpr const char* kGreen = "#3ddc97";   // brand green (links, success)
 }  // namespace
+
+void BlamdomTheme::apply(bool initial)
+{
+    static const bool loaded = [] {
+        bool ok = true;
+        for (const char* file : { "Figtree-400", "Figtree-700", "Gabarito-700" }) {
+            ok &= QFontDatabase::addApplicationFont(QStringLiteral(":/blamdom/fonts/%1.ttf").arg(QLatin1String(file))) != -1;
+        }
+        if (!ok) {
+            qWarning() << "Blamdom fonts could not be loaded, using the system font";
+        }
+        return ok;
+    }();
+    if (loaded) {
+        QFont font = QApplication::font();
+        QStringList families{ "Figtree" };
+        families << font.families();  // scripts Figtree doesn't cover
+        families.removeDuplicates();
+        font.setFamilies(families);
+        QApplication::setFont(font);
+    }
+    FusionTheme::apply(initial);
+}
 
 QString BlamdomTheme::id()
 {
@@ -138,12 +165,13 @@ QMenu::scroller { background: %PANEL%; border: none; }
 EditableLabel QTextEdit { border: none; padding: 0; background: transparent; }
 
 /* sidebar action rows: full width, icon left, rounded, spaced */
-#instanceToolBar { padding: 6px; spacing: 8px; }
-#instanceToolBar QToolButton { background: %SURF%; border: 1px solid %LINE%; border-radius: 10px; padding: 7px 12px; min-height: 24px; text-align: left; }
-#instanceToolBar QToolButton:hover { background: %SURF2%; border-color: %ACC%; }
-#instanceToolBar QToolButton:pressed { background: %SURF2%; border-color: %ACC%; }
-#instanceToolBar QToolButton:disabled { background: %PANEL%; border-color: %LINE%; color: %DIM%; }
+#instanceToolBar { padding: 10px 8px; spacing: 2px; border: none; border-left: 1px solid %LINE%; }
+#instanceToolBar QToolButton { background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 6px 12px; min-height: 24px; text-align: left; }
+#instanceToolBar QToolButton:hover { background: %SURF2%; }
+#instanceToolBar QToolButton:pressed { background: %SURF%; }
+#instanceToolBar QToolButton:disabled { color: %DIM%; }
 
+QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; }
 QPushButton { background: %SURF%; border: 1px solid %LINE2%; border-radius: 10px; padding: 6px 14px; min-height: 20px; }
 QPushButton:hover { border-color: %ACC%; }
 QPushButton:pressed { background: %SURF2%; }
@@ -210,6 +238,21 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 
 QProgressBar { background: %SURF%; border: 1px solid %LINE2%; border-radius: 8px; text-align: center; min-height: 16px; }
 QProgressBar::chunk { background: %ACC%; border-radius: 7px; }
+
+/* sits right under the home scene */
+InstanceView { border: none; border-radius: 0; }
+/* buttons on the home scene, over artwork */
+QPushButton[home] { font-size: 14px; font-weight: 700; border-radius: 12px; min-height: 0; padding: 0 20px; }
+QPushButton[home="primary"] { background: %ACC%; color: %ONACC%; border: 2px solid %ACC%; font-size: 16px; }
+QPushButton[home="primary"]:hover { background: %ACCH%; border-color: %ACCH%; }
+QPushButton[home="primary"]:pressed { background: %ACCP%; border-color: %ACCP%; }
+QPushButton[home="primary"]:focus { border-color: %TEXT%; }
+QPushButton[home="primary"]:disabled { background: %SURF2%; color: %MUTED%; border-color: %SURF2%; }
+QPushButton[home="ghost"] { background: rgba(8, 18, 22, 150); color: %TEXT%; border: 1px solid rgba(231, 240, 234, 50); }
+QPushButton[home="ghost"]:hover { background: rgba(24, 49, 57, 220); border-color: rgba(231, 240, 234, 110); }
+QPushButton[home="ghost"]:focus { border-color: %ACC%; }
+QPushButton[home="update"] { background: rgba(8, 18, 22, 170); color: %ACCH%; border: 1px solid %ACC%; }
+QPushButton[home="update"]:hover { background: %ACC%; color: %ONACC%; }
 
 QStatusBar { background: %PANEL%; border-top: 1px solid %LINE%; color: %MUTED%; }
 QStatusBar::item { border: none; }  /* drop Fusion's sunken frames around status labels */

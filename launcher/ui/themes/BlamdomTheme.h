@@ -20,11 +20,12 @@
 
 #include "FusionTheme.h"
 
-// The Blamdom look: the same navy + grass-green palette as mine.blamdom.dev.
+// The Blamdom look: Cozy Night, the same palette and fonts as mine.blamdom.dev.
 class BlamdomTheme : public FusionTheme {
    public:
     virtual ~BlamdomTheme() {}
 
+    void apply(bool initial) override;
     QString id() override;
     QString name() override;
     QString tooltip() override;

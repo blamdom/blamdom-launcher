@@ -110,6 +110,7 @@
 #include "ui/dialogs/skins/SkinManageDialog.h"
 #include "ui/instanceview/InstanceDelegate.h"
 #include "ui/instanceview/InstanceProxyModel.h"
+#include "ui/home/HomeScene.h"
 #include "ui/instanceview/InstanceView.h"
 #include "ui/themes/ITheme.h"
 #include "ui/themes/ThemeManager.h"
@@ -224,6 +225,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         Q_ASSERT(m_instanceInfoWidget != nullptr);
 
         m_instanceToolBarTopSeparator = ui->instanceToolBar->insertSeparator(ui->actionLaunchInstance);
+        updateInstanceToolBarOrientation(ui->instanceToolBar->orientation());
     }
 
     // set the menu for the folders help, accounts, and export tool buttons
@@ -351,8 +353,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setContextMenuPolicy(Qt::CustomContextMenu);
         connect(view, &QWidget::customContextMenuRequested, this, &MainWindow::showInstanceContextMenu);
         connect(view, &InstanceView::droppedURLs, this, &MainWindow::processURLs, Qt::QueuedConnection);
-        // Blamdom fork: welcome card's "+ Add Instance" pill
-        connect(view, &InstanceView::addInstanceRequested, this, [this] { on_actionAddInstance_triggered(); });
 
         proxymodel = new InstanceProxyModel(this);
         proxymodel->setSourceModel(APPLICATION->instances());
@@ -363,7 +363,37 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setSourceOfGroupCollapseStatus(
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
-        ui->horizontalLayout->addWidget(view);
+
+        // Blamdom fork: the island on top, instances below it
+        m_home = new HomeScene(ui->centralWidget);
+        m_home->setAnimated(APPLICATION->settings()->get("AnimateHomeScene").toBool());
+        connect(m_home, &HomeScene::playRequested, this, &MainWindow::on_actionLaunchInstance_triggered);
+        connect(m_home, &HomeScene::stopRequested, this, &MainWindow::on_actionKillInstance_triggered);
+        connect(m_home, &HomeScene::editRequested, this, &MainWindow::on_actionEditInstance_triggered);
+        connect(m_home, &HomeScene::folderRequested, this, &MainWindow::on_actionViewSelectedInstFolder_triggered);
+        connect(m_home, &HomeScene::addRequested, this, [this] { on_actionAddInstance_triggered(); });
+        connect(m_home, &HomeScene::updateRequested, this, [this] { checkAndUpdateBlamdomPack(m_selectedInstance); });
+        connect(m_home, &HomeScene::droppedURLs, this, &MainWindow::processURLs, Qt::QueuedConnection);
+        for (auto signal : { &QAbstractItemModel::rowsInserted, &QAbstractItemModel::rowsRemoved }) {
+            connect(proxymodel, signal, this, &MainWindow::updateHome, Qt::QueuedConnection);  // once the list has settled
+        }
+        connect(proxymodel, &QAbstractItemModel::modelReset, this, &MainWindow::updateHome, Qt::QueuedConnection);
+        connect(proxymodel, &QAbstractItemModel::dataChanged, this, &MainWindow::updateHome);
+
+        auto* column = new QVBoxLayout;
+        column->setSpacing(0);
+        column->addWidget(m_home);
+        column->addWidget(view, 1);
+        ui->horizontalLayout->addLayout(column);
+
+        auto* animate = new QAction(tr("Animate &home scene"), this);
+        animate->setCheckable(true);
+        animate->setChecked(APPLICATION->settings()->get("AnimateHomeScene").toBool());
+        connect(animate, &QAction::toggled, this, [this](bool on) {
+            APPLICATION->settings()->set("AnimateHomeScene", on);
+            m_home->setAnimated(on);
+        });
+        ui->viewMenu->insertAction(ui->actionLockToolbars, animate);
     }
     // The cat background
     {
@@ -457,6 +487,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(ui->actionUndoTrashInstance, &QAction::triggered, this, &MainWindow::undoTrashInstance);
 
     setSelectedInstanceById(APPLICATION->settings()->get("SelectedInstance").toString());
+
+    updateHome();
+    fetchPackCatalog();
 
     // removing this looks stupid
     view->setFocus();
@@ -1775,6 +1808,10 @@ void MainWindow::on_actionViewSelectedInstFolder_triggered()
 
 void MainWindow::closeEvent(QCloseEvent* event)
 {
+    if (m_sidebarAutoHidden) {
+        ui->instanceToolBar->show();  // so it isn't saved as hidden
+        m_sidebarAutoHidden = false;
+    }
     // Save the window state and geometry.
     APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(saveState().toBase64()));
     APPLICATION->settings()->set("MainWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
@@ -1880,6 +1917,7 @@ void MainWindow::instanceChanged(const QModelIndex& current, [[maybe_unused]] co
         updateInstanceToolIcon(m_selectedInstance->iconKey());
 
         updateLaunchButton();
+        updateHome();
 
         APPLICATION->settings()->set("SelectedInstance", m_selectedInstance->id());
 
@@ -1918,6 +1956,7 @@ void MainWindow::selectionBad()
     updateLaunchButton();
     m_nameLabel->setText(tr("No Instance Selected"));
     updateInstanceToolIcon("default");
+    updateHome();
 
     // ...and then see if we can enable the previously selected instance
     setSelectedInstanceById(APPLICATION->settings()->get("SelectedInstance").toString());
@@ -1972,6 +2011,8 @@ void MainWindow::updateStatusCenter()
 void MainWindow::setInstanceActionsEnabled(bool enabled)
 {
     ui->actionEditInstance->setEnabled(enabled);
+    ui->actionRenameInstance->setEnabled(enabled);
+    ui->actionChangeInstIcon->setEnabled(enabled);
     ui->actionChangeInstGroup->setEnabled(enabled);
     ui->actionViewSelectedInstFolder->setEnabled(enabled);
     ui->actionExportInstance->setEnabled(enabled);
@@ -1980,24 +2021,105 @@ void MainWindow::setInstanceActionsEnabled(bool enabled)
     ui->actionCreateInstanceShortcut->setEnabled(enabled);
 }
 
+void MainWindow::updateHome()
+{
+    if (!m_home) {
+        return;
+    }
+    auto* instances = APPLICATION->instances();
+    const bool empty = instances->count() == 0;
+    bool gameRunning = false;
+    for (int i = 0; i < instances->count(); ++i) {
+        auto* instance = instances->at(i);
+        gameRunning |= instance->isRunning();
+        // any instance, not just the selected one, pauses the scene and changes its card
+        connect(instance, &BaseInstance::runningStatusChanged, this, &MainWindow::updateHome, Qt::UniqueConnection);
+    }
+
+    QString update;
+    if (m_selectedInstance && !m_livePacks.isEmpty()) {
+        for (const auto& installed : Blamdom::BlamdomAPI::findInstalled(m_livePacks)) {
+            if (installed.instanceId != m_selectedInstance->id() || installed.installedVersion.isEmpty()) {
+                continue;
+            }
+            for (const auto& pack : m_livePacks) {
+                if (pack.name == installed.packName && Blamdom::BlamdomAPI::isNewerVersion(pack.version, installed.installedVersion)) {
+                    update = tr("Update to %1").arg(pack.version);
+                }
+            }
+        }
+    }
+
+    view->setHidden(empty);
+    m_home->setWelcome(empty);
+    m_home->setInstance(empty ? nullptr : m_selectedInstance);
+    m_home->setUpdateText(update);
+    m_home->setGameRunning(gameRunning);
+    view->viewport()->update();
+    // The sidebar has nothing to offer without instances. Remember that we hid it, not the user.
+    if (empty && !ui->instanceToolBar->isHidden()) {
+        ui->instanceToolBar->hide();
+        m_sidebarAutoHidden = true;
+    } else if (!empty && m_sidebarAutoHidden) {
+        ui->instanceToolBar->show();
+        m_sidebarAutoHidden = false;
+    }
+    resizeHome();
+}
+
+void MainWindow::resizeHome()
+{
+    if (!m_home) {
+        return;
+    }
+    if (APPLICATION->instances()->count() == 0) {
+        m_home->setMinimumHeight(0);
+        m_home->setMaximumHeight(QWIDGETSIZE_MAX);
+    } else {
+        m_home->setFixedHeight(qBound(180, ui->centralWidget->height() * 42 / 100, 340));
+    }
+}
+
+void MainWindow::resizeEvent(QResizeEvent* event)
+{
+    QMainWindow::resizeEvent(event);
+    resizeHome();
+}
+
+void MainWindow::showEvent(QShowEvent* event)
+{
+    QMainWindow::showEvent(event);
+    // the saved toolbar layout is restored after the constructor ran
+    QTimer::singleShot(0, this, &MainWindow::updateHome);
+}
+
+void MainWindow::fetchPackCatalog()
+{
+    // Quiet: offline just means no update button.
+    auto [job, response] = Blamdom::BlamdomAPI::fetchPacks();
+    m_packFetch = job;
+    connect(job.get(), &Task::succeeded, this, [this, response] {
+        m_livePacks = Blamdom::BlamdomAPI::parsePacks(*response);
+        updateHome();
+    });
+    job->start();
+}
+
 void MainWindow::refreshCurrentInstance()
 {
     auto current = view->selectionModel()->currentIndex();
     instanceChanged(current, current);
 }
 
-void MainWindow::updateInstanceToolBarOrientation(Qt::Orientation orientation)
+void MainWindow::updateInstanceToolBarOrientation([[maybe_unused]] Qt::Orientation orientation)
 {
+    // Blamdom fork: icon and name live in the home scene, so the sidebar only needs the actions for them
     ui->instanceToolBar->removeAction(ui->actionRenameInstance);
     ui->instanceToolBar->removeAction(ui->actionChangeInstIcon);
-
-    if (orientation == Qt::Vertical) {
-        m_instanceInfoWidget->setVisible(true);
-    } else {
-        m_instanceInfoWidget->setVisible(false);
-        ui->instanceToolBar->insertActionBefore(m_instanceToolBarTopSeparator, ui->actionRenameInstance);
-        ui->instanceToolBar->insertActionBefore(m_instanceToolBarTopSeparator, ui->actionChangeInstIcon);
-    }
+    m_instanceInfoWidget->setVisible(false);
+    m_instanceToolBarTopSeparator->setVisible(false);
+    ui->instanceToolBar->insertActionBefore(ui->actionChangeInstGroup, ui->actionRenameInstance);
+    ui->instanceToolBar->insertActionBefore(ui->actionChangeInstGroup, ui->actionChangeInstIcon);
     // HACK: sync size (no, I don't know why this works)
     ui->instanceToolBar->resize(0, 0);
 }

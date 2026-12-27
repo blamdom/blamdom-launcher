@@ -190,6 +190,8 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
             m_importPage->setUrl(url);
             m_importPage->setExtraInfo(extraInfo);
         }
+    } else if (APPLICATION->instances()->count() == 0) {
+        m_container->selectPage("blamdom");  // first instance: start with our packs
     }
 
     updateDialogState();

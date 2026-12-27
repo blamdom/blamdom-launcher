@@ -45,6 +45,7 @@
 #include <QTimer>
 
 #include "minecraft/auth/MinecraftAccount.h"
+#include "modplatform/blamdom/BlamdomAPI.h"
 
 class EditableLabel;
 class LaunchController;
@@ -57,6 +58,8 @@ class MinecraftInstance;
 class MinecraftLauncher;
 class BaseProfilerFactory;
 class InstanceView;
+class HomeScene;
+class Task;
 class KonamiCode;
 class InstanceTask;
 
@@ -73,6 +76,8 @@ class MainWindow : public QMainWindow {
     bool eventFilter(QObject* obj, QEvent* ev) override;
     void closeEvent(QCloseEvent* event) override;
     void changeEvent(QEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+    void showEvent(QShowEvent* event) override;
 
     void checkInstancePathForProblems();
 
@@ -238,6 +243,11 @@ class MainWindow : public QMainWindow {
     void setInstanceActionsEnabled(bool enabled);
 
     void runModalTask(Task* task);
+
+    //! Blamdom fork: keep the home scene in step with the selection and the instance list.
+    void updateHome();
+    void resizeHome();
+    void fetchPackCatalog();
     void instanceFromInstanceTask(InstanceTask* task);
 
     void handleInstanceRename(const QString& before, const QString& after);
@@ -246,6 +256,10 @@ class MainWindow : public QMainWindow {
     Ui::MainWindow* ui;
     // these are managed by Qt's memory management model!
     InstanceView* view = nullptr;
+    HomeScene* m_home = nullptr;
+    bool m_sidebarAutoHidden = false;
+    shared_qobject_ptr<Task> m_packFetch;
+    QList<Blamdom::Pack> m_livePacks;
     InstanceProxyModel* proxymodel = nullptr;
     QToolButton* newsLabel = nullptr;
     QLabel* m_statusLeft = nullptr;
