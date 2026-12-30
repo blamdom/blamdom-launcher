@@ -187,7 +187,7 @@ set(Launcher_LEGACY_FMLLIBS_BASE_URL "https://files.prismlauncher.org/fmllibs/" 
 # Blamdom Launcher releases are tagged v<MAJOR>.<MINOR>.<PATCH>; the tag MUST match these numbers (CI checks) or the updater loops/never fires.
 set(Launcher_VERSION_MAJOR 0)
 set(Launcher_VERSION_MINOR 2)
-set(Launcher_VERSION_PATCH 1)
+set(Launcher_VERSION_PATCH 2)
 
 set(Launcher_VERSION_NAME "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_PATCH}")
 set(Launcher_VERSION_NAME4 "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_PATCH}.0")
@@ -209,7 +209,7 @@ set(Launcher_META_URL "https://meta.prismlauncher.org/v1/" CACHE STRING "URL to 
 set(Launcher_IMGUR_CLIENT_ID "" CACHE STRING "Client ID you can get from Imgur when you register an application")  # blank: blamdom fork, no imgur key (see fork policy in README)
 
 # Bug tracker URL
-set(Launcher_BUG_TRACKER_URL "https://github.com/blamdom/blamdom-launcher/issues" CACHE STRING "URL for the bug tracker.")
+set(Launcher_BUG_TRACKER_URL "https://github.com/blamdom/blamdom-launcher/issues/new/choose" CACHE STRING "URL for the bug tracker.")  # blamdom fork: goes straight to our issue forms, not the list
 
 # Translations Platform URL
 set(Launcher_TRANSLATIONS_URL "https://hosted.weblate.org/projects/prismlauncher/launcher/" CACHE STRING "URL for the translations platform.")

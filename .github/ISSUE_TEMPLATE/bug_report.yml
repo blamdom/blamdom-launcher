@@ -1,65 +1,60 @@
 name: Bug Report
-description: File a bug report
-labels: ["bug: unconfirmed", "status: needs triage"]
+description: Something the Blamdom Launcher does wrong
+labels: ["bug"]
 body:
 - type: markdown
   attributes:
     value: |
-      If you need help with running Minecraft, please visit us on [our Discord](https://prismlauncher.org/discord) before making a bug report.
+      This form is for problems with the **Blamdom Launcher** itself — installs, updates, sign-in, launching, the Blamdom section, pack downloads.
 
-      Before submitting a bug report, please make sure you have read this *entire* form, and that:
-      * You have read the [Prism Launcher wiki](https://prismlauncher.org/wiki/) and it has not answered your question.
-      * Your bug is not caused by Minecraft or any mods you have installed.
-      * Your issue has not been reported before, [make sure to use the search function!](https://github.com/PrismLauncher/PrismLauncher/issues)
+      Before you file:
+      * Update first (**Help → Check for Updates**) — many problems are already fixed in a newer version.
+      * If Minecraft itself or a mod crashes, that is not a launcher bug: the game log will say which mod is at fault.
 
-      **Do not forget to give your issue a descriptive title.** "Bug in the instance screen" makes it hard to distinguish issues at a glance.
+      **Give your issue a descriptive title.** "Launcher crashes when I click Update on the Cozy Pack" tells us everything at a glance.
 - type: dropdown
   attributes:
-    label: Operating System
-    description: If you know this bug occurs on multiple operating systems, select all you have tested.
+    label: Operating system
+    description: Select every system you know this happens on.
     multiple: true
     options:
     - Windows
-    - macOS
     - Linux
+    - macOS
     - Other
 - type: input
   attributes:
-    label: Version of Prism Launcher
-    description: The version of Prism Launcher used in the bug report.
-    placeholder: Prism Launcher 5.0
-  validations:
-    required: true
-- type: input
-  attributes:
-    label: Version of Qt
-    description: The version of Qt used in the bug report. You can find it in Help -> About Prism Launcher -> About Qt.
-    placeholder: Qt 6.3.0
+    label: Blamdom Launcher version
+    description: You can find it in Help → About.
+    placeholder: 0.2.1
   validations:
     required: true
 - type: textarea
   attributes:
-    label: Description of bug
-    description: What did you expect to happen, what happened, and why is it incorrect?
-    placeholder: The cat button should show a cat, but it showed a dog instead!
+    label: What happened?
+    description: The problem, what you expected instead. Exact error text and screenshots help a lot.
+    placeholder: A dialog pops up saying... / The Update button never appears... / The launcher closes without a message...
   validations:
     required: true
 - type: textarea
   attributes:
     label: Steps to reproduce
-    description: A bulleted list, or an exported instance if relevant.
-    placeholder: "* Press the cat button"
+    description: The exact steps, in order, so we can make it happen too.
+    placeholder: |
+      1. Opened the launcher and selected the Cozy Pack instance
+      2. Clicked Update
+      3. ...
   validations:
     required: true
 - type: textarea
   attributes:
-    label: Other information
-    description: If you have an idea where the problem might lie, let us know that here. Please include any pointers to code, relevant changes, or related issues you know of.
-  validations:
-    required: false
+    label: Anything else?
+    description: |
+      Optional: logs, error dialogs, versions of anything relevant.
+      Tip: drag and drop a log file or screenshot right into this box. The launcher's own log lives in Help → Open Logs folder.
 - type: checkboxes
   attributes:
     label: This issue is unique
     options:
-    - label: I have searched the issue tracker and did not find an issue describing my bug.
+    - label: I searched [the issues](https://github.com/blamdom/blamdom-launcher/issues) and nobody reported this yet.
       required: true

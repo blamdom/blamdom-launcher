@@ -6,6 +6,15 @@ All user-facing changes to the Blamdom Launcher.
 CI copies the matching `## <version>` section into the GitHub release notes,
 so a release without real notes means an entry was skipped.
 
+## 0.2.2 — 2026-12-30
+
+### Changed
+
+- **Report a bug goes straight to the forms.** Help → "Report a Bug or
+  Suggest a Feature" now opens our new-issue page directly (Bug Report and
+  Suggestion forms), instead of the issue list. The forms ask for the
+  launcher version, your OS, and the steps that led to the problem.
+
 ## 0.2.1 — 2026-12-30
 
 ### Fixed
