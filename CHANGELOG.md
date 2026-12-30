@@ -6,6 +6,16 @@ All user-facing changes to the Blamdom Launcher.
 CI copies the matching `## <version>` section into the GitHub release notes,
 so a release without real notes means an entry was skipped.
 
+## 0.2.1 — 2026-12-30
+
+### Fixed
+
+- **CurseForge works.** Browsing, installing and updating CurseForge-hosted
+  modpacks and mods failed with a "Network error — Flame::GetFiles" dialog,
+  because our builds shipped without a CurseForge API key. Our own key is now
+  built into the released installers. (Packs from the Blamdom section were
+  never affected.)
+
 ## 0.2.0 — 2026-12-27
 
 The whole launcher has a new look, matching mine.blamdom.dev.

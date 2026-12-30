@@ -74,10 +74,14 @@ jobs:
 
       - name: Configure
         run: |
+          # The CurseForge key is injected from the repo secret (never committed).
+          # Single quotes are REQUIRED: the key starts with $2a$ and bash would
+          # expand $2a as a variable inside double quotes.
           cmake -B build -G Ninja \
             -DCMAKE_PREFIX_PATH=/opt/qt/6.9.3/gcc_64 \
             -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_TESTING=OFF
+            -DBUILD_TESTING=OFF \
+            '-DLauncher_CURSEFORGE_API_KEY=${{ secrets.CURSEFORGE_API_KEY }}'
 
       - name: Build
         run: |
@@ -171,9 +175,11 @@ jobs:
         shell: bash
         run: |
           VCPKG="${VCPKG_INSTALLATION_ROOT:-D:/vcpkg}"
+          # Single quotes: the CurseForge key starts with $2a$ (see Linux job).
           cmake -B build -G "Ninja Multi-Config" \
             -DCMAKE_PREFIX_PATH="$HOME/qt/6.9.3/msvc2022_64" \
-            -DCMAKE_TOOLCHAIN_FILE="$VCPKG/scripts/buildsystems/vcpkg.cmake"
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG/scripts/buildsystems/vcpkg.cmake" \
+            '-DLauncher_CURSEFORGE_API_KEY=${{ secrets.CURSEFORGE_API_KEY }}'
           ninja -C build --version
 
       - name: Build

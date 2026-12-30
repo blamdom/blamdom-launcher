@@ -187,7 +187,7 @@ set(Launcher_LEGACY_FMLLIBS_BASE_URL "https://files.prismlauncher.org/fmllibs/" 
 # Blamdom Launcher releases are tagged v<MAJOR>.<MINOR>.<PATCH>; the tag MUST match these numbers (CI checks) or the updater loops/never fires.
 set(Launcher_VERSION_MAJOR 0)
 set(Launcher_VERSION_MINOR 2)
-set(Launcher_VERSION_PATCH 0)
+set(Launcher_VERSION_PATCH 1)
 
 set(Launcher_VERSION_NAME "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_PATCH}")
 set(Launcher_VERSION_NAME4 "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_PATCH}.0")
@@ -277,7 +277,7 @@ set(Launcher_MSA_CLIENT_ID "039c1282-191d-4603-8831-44546f8fff49" CACHE STRING "
 # https://support.curseforge.com/en/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions
 # NOTE: CurseForge requires you to change this if you make any kind of derivative work.
 # This key was issued specifically for Prism Launcher
-set(Launcher_CURSEFORGE_API_KEY "" CACHE STRING "API key for the CurseForge platform")  # blank: blamdom fork, no upstream key (see fork policy in README)
+set(Launcher_CURSEFORGE_API_KEY "" CACHE STRING "API key for the CurseForge platform")  # blamdom fork: our own key, injected by CI from the CURSEFORGE_API_KEY repo secret (never committed); source builds stay keyless
 
 set(Launcher_COMPILER_NAME ${CMAKE_CXX_COMPILER_ID})
 set(Launcher_COMPILER_VERSION ${CMAKE_CXX_COMPILER_VERSION})
