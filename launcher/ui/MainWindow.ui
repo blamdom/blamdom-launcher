@@ -725,10 +725,10 @@
     <iconset theme="help"/>
    </property>
    <property name="text">
-    <string>%1 &amp;Wiki</string>
+    <string>Prism Launcher &amp;Wiki</string>
    </property>
    <property name="toolTip">
-    <string>Open the %1 wiki</string>
+    <string>Open the Prism Launcher wiki (our launcher is based on it, so the docs still apply)</string>
    </property>
   </action>
   <action name="actionViewWidgetThemeFolder">

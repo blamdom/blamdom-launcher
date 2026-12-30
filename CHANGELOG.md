@@ -6,6 +6,14 @@ All user-facing changes to the Blamdom Launcher.
 CI copies the matching `## <version>` section into the GitHub release notes,
 so a release without real notes means an entry was skipped.
 
+## 0.2.3 — 2026-12-30
+
+### Fixed
+
+- **The Help menu tells the truth.** The wiki entry was labeled "Blamdom
+  Wiki" but opened Prism Launcher's docs — it is now honestly labeled
+  "Prism Launcher Wiki" (the docs still apply, since we are based on it).
+
 ## 0.2.2 — 2026-12-30
 
 ### Changed
