@@ -42,6 +42,7 @@
 
 #include "Application.h"
 #include "BuildConfig.h"
+#include "blamdom/DesktopShortcut.h"
 
 #include "DataMigrationTask.h"
 #include "Json.h"
@@ -681,6 +682,11 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
             m_settings->set("IconTheme", QStringLiteral("flat_white"));
             m_settings->set("BlamdomThemeApplied", true);
         }
+#ifdef Q_OS_WIN
+        // Blamdom fork: the portable zip has no installer, so the first run lays
+        // down the desktop shortcut itself (see launcher/blamdom/DesktopShortcut.h).
+        Blamdom::ensureDesktopShortcut(m_settings.get());
+#endif
         m_settings->registerSetting("BackgroundCat", QString("kitteh"));
 
         // Remembered state

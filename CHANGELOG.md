@@ -16,6 +16,12 @@ so a release without real notes means an entry was skipped.
   built into the released installers. (Packs from the Blamdom section were
   never affected.)
 
+### Windows
+
+- **Desktop shortcut.** The first run now puts a "Blamdom Launcher" shortcut
+  on your Desktop (we ship a portable zip, so there was no installer to do
+  it). It happens once — delete it and we leave it deleted.
+
 ## 0.2.0 — 2026-12-27
 
 The whole launcher has a new look, matching mine.blamdom.dev.

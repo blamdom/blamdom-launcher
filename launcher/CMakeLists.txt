@@ -1167,6 +1167,8 @@ if(WIN32)
     set(LAUNCHER_SOURCES
         console/WindowsConsole.h
         console/WindowsConsole.cpp
+        blamdom/DesktopShortcut.h
+        blamdom/DesktopShortcut.cpp
         ${LAUNCHER_SOURCES}
     )
 endif()
@@ -1224,6 +1226,9 @@ target_link_libraries(Launcher_logic
     Qt${QT_VERSION_MAJOR}::Widgets
     # Required for WinRT
     $<$<STREQUAL:${CMAKE_SYSTEM_NAME},Windows>:WindowsApp>
+    # Blamdom fork: desktop shortcut creation uses the Shell Link COM objects
+    $<$<BOOL:${WIN32}>:ole32>
+    $<$<BOOL:${WIN32}>:shell32>
 )
 
 # MinGW has three main methods of getting WinRT headers:
